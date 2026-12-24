@@ -1,0 +1,11 @@
+// Cloudflare settings for vinaybi.in (Workers static assets: free and unlimited static requests)
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vinaybi",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
