@@ -176,7 +176,6 @@ nav.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
 .hire-list a{display:inline-flex;align-items:center;gap:7px}
 .hire-list .vi{width:15px;height:15px}
 .hero-chips li{display:inline-flex;align-items:center;gap:6px}
-.hero-chips .vi{width:14px;height:14px}
 .hero-loc{display:flex;align-items:center;gap:6px}
 .hero-loc .vi{width:15px;height:15px}
 .hero-meta .lbl{display:flex;align-items:center;gap:6px}
@@ -201,13 +200,6 @@ nav.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
 .sec-ic.on{box-shadow:0 0 0 1px #c9c7f3}
 
 .contact-link-icon svg:not(.vi){stroke:none;fill:var(--accent)}
-
-/* logo on the hero photo */
-.photo-frame{position:relative}
-.photo-frame .photo-logo{position:absolute;z-index:1;left:16px;top:56px;display:flex;align-items:center;gap:8px;padding:7px 14px 7px 9px;border-radius:12px;background:rgba(255,255,255,.92);box-shadow:0 8px 22px -12px rgba(22,24,29,.45)}
-.photo-frame .photo-logo img{width:34px;height:34px;aspect-ratio:auto;object-fit:contain}
-.photo-logo .brand-word{font-size:21px}
-@media(max-width:600px){.photo-frame .photo-logo{left:12px;top:52px;padding:6px 11px 6px 7px}.photo-frame .photo-logo img{width:27px;height:27px}.photo-logo .brand-word{font-size:17px}}
 
 /* ===== skills: one clean panel, one line per area ===== */
 #skills{padding:60px 0}
