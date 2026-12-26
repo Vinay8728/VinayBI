@@ -61,3 +61,5 @@ collections:
       - { label: CRM development, name: crm, file: content/services/crm-development.md, fields: *svc }
       - { label: Power BI dashboards, name: power-bi, file: content/services/power-bi-dashboards.md, fields: *svc }
       - { label: Sheets automation, name: sheets, file: content/services/google-sheets-automation.md, fields: *svc }
+      - { label: SAP implementation, name: sap, file: content/services/sap-implementation.md, fields: *svc }
+      - { label: SAP / Tally / Busy integration, name: integration, file: content/services/sap-tally-busy-integration.md, fields: *svc }

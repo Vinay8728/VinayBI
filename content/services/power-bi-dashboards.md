@@ -1,7 +1,7 @@
 ---
 title: Power BI Dashboard Development
 short: Power BI dashboards
-order: 4
+order: 6
 seo_title: Power BI Dashboard Developer & Consultant in India | IBCS Reports — Vinay Kumar
 h1: Power BI dashboards your team will actually read
 description: Power BI consultant in India building IBCS-standard dashboards for sales, finance, production and inventory. 38+ connected reports delivered. Contact me anytime.

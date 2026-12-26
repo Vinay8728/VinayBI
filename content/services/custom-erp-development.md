@@ -1,7 +1,7 @@
 ---
 title: Custom ERP Software Development
 short: Custom ERP development
-order: 1
+order: 3
 seo_title: Custom ERP Software Development in India | Freelance ERP Developer — Vinay Kumar
 h1: Custom ERP software development for growing businesses
 description: Freelance custom ERP developer in India. ERP built around your workflow — inventory, procurement, production, sales, costing and approvals in one system. Remote across India. Contact me anytime.

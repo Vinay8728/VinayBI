@@ -1,7 +1,7 @@
 ---
 title: Google Sheets & Excel Automation
 short: Sheets automation
-order: 5
+order: 7
 seo_title: Google Sheets & Excel Automation Expert in India | Apps Script, Sheets ERP — Vinay Kumar
 h1: Google Sheets and Excel automation, including low-budget ERP
 description: Advanced Google Sheets and Excel solutions with Apps Script automation, HTML forms and dashboards. Budget-friendly Sheets ERP for small businesses. Contact me anytime.

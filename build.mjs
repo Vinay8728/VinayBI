@@ -134,7 +134,7 @@ function renderMd(md) {
 // ---------- 6. shared page parts ----------
 const NAV = [['/#services', 'Services'], ['/#projects', 'Projects'], ['/#skills', 'Skills'], ['/#certifications', 'Certifications'], ['/#testimonials', 'Testimonials'], ['/blog/', 'Blog']];
 const waIcon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>';
-const floatCta = `<a class="float-cta" href="https://wa.me/${ME.wa}?text=${encodeURIComponent('Hi Vinay, I need help with a custom ERP/CRM/software.')}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp about your ERP / CRM project">${waIcon}<span>Need ERP / CRM? Chat now</span></a>`;
+const floatCta = `<a class="float-cta" href="https://wa.me/${ME.wa}?text=${encodeURIComponent('Hi Vinay, I need help with SAP/ERP/custom software.')}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp about your SAP / ERP project">${waIcon}<span>Need SAP / ERP? Chat now</span></a>`;
 const fontLink = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">';
 const gtag = home.match(/<!-- Google tag \(gtag\.js\) -->[\s\S]*?<\/script>\s*<script>[\s\S]*?<\/script>/)?.[0] ?? '';
 const verify = home.match(/<meta name="google-site-verification"[^>]*>/)?.[0] ?? '';
@@ -173,7 +173,7 @@ const header = (active = '') => `<div class="scroll-progress" id="scrollProgress
 </nav></div></header>`;
 const footer = (services) => `<footer><div class="wrap">
 <div class="foot-grid">
-<div class="foot-brand"><img src="/brand/vinaybi-mark.svg" alt="" width="28" height="28"><span class="brand-word">vinay<b>bi</b></span><p>Custom ERP, CRM, Power BI dashboards and automation by Vinay Kumar, Ambala, India.</p></div>
+<div class="foot-brand"><img src="/brand/vinaybi-mark.svg" alt="" width="28" height="28"><span class="brand-word">vinay<b>bi</b></span><p>SAP &amp; ERP implementation, custom ERP, CRM, integration and Power BI dashboards by Vinay Kumar, Ambala, India.</p></div>
 <nav class="foot-links" aria-label="Footer">${services.map((s) => `<a href="${s.url}">${esc(s.short || s.title)}</a>`).join('')}<a href="/blog/">Blog</a><a href="/#contact">Contact</a></nav>
 </div>
 <div class="f">© 2026 Vinay Kumar — crafted with precision and data-driven passion.</div>
@@ -196,7 +196,7 @@ const crumbLd = (items) => jsonld({ '@context': 'https://schema.org', '@type': '
 const card = (p) => `<a class="pcard" href="${p.url}">
 <div class="pcard-img">${p.cover ? picture(p.cover, p.coverAlt) : ''}</div>
 <div class="pcard-body"><span class="pcard-cat">${esc(p.category)}</span><h2 class="pcard-title">${esc(p.title)}</h2><p>${esc(p.description)}</p><span class="pcard-meta">${fmtDate(p.date)} · ${p.minutes} min read</span></div></a>`;
-const ctaBox = `<div class="box cta"><p class="box-title">Need a custom ERP, software or CRM?</p><p>Contact me anytime. Free first call, remote across India.</p>
+const ctaBox = `<div class="box cta"><p class="box-title">Need SAP, ERP or custom software?</p><p>Contact me anytime. Free first call, remote across India.</p>
 <a class="btn btn-primary" href="https://wa.me/${ME.wa}?text=${encodeURIComponent('Hi Vinay, I read your blog and need help with an ERP/CRM project.')}" target="_blank" rel="noopener">WhatsApp me</a>
 <a class="btn" href="/#contact">Send project details</a></div>`;
 
@@ -211,7 +211,7 @@ const FAQ = JSON.parse(fs.readFileSync('content/faq.json', 'utf8'));
 const business = {
   '@context': 'https://schema.org', '@type': 'ProfessionalService', '@id': `${SITE}/#business`, name: 'vinaybi — Vinay Kumar', url: `${SITE}/`,
   image: `${SITE}/assets/og-card.png`, logo: `${SITE}/brand/icon-512.png`, email: ME.email, telephone: ME.phone, priceRange: '₹₹',
-  description: 'Freelance custom ERP and CRM development, ERP implementation, Power BI dashboards and Google Sheets automation for businesses in India and abroad.',
+  description: 'SAP PP/SD, Odoo and Infor LN implementation, UAT, custom ERP and CRM development, SAP, Tally and Busy integration, Power BI dashboards and Google Sheets automation for businesses in India and abroad.',
   address: { '@type': 'PostalAddress', addressLocality: ME.city, addressRegion: ME.region, addressCountry: ME.country },
   areaServed: [{ '@type': 'Country', name: 'India' }, { '@type': 'Place', name: 'Worldwide (remote)' }],
   founder: personRef, sameAs: [ME.linkedin],
@@ -276,7 +276,7 @@ for (const p of posts) {
   const items = [['/', 'Home'], ['/blog/', 'Blog'], [`/blog/category/${p.catSlug}/`, p.category], [p.url, p.title]];
   const coverAbs = p.cover ? (imgInfo.get(p.cover)?.webp || p.cover) : '/assets/og-card.png';
   const ld = jsonld({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.description, image: SITE + coverAbs,
-    datePublished: p.date, dateModified: p.updated, author: { ...personRef, jobTitle: 'ERP & BI Consultant' }, publisher: { '@type': 'Person', name: ME.name, logo: { '@type': 'ImageObject', url: `${SITE}/brand/icon-512.png` } },
+    datePublished: p.date, dateModified: p.updated, author: { ...personRef, jobTitle: 'SAP & ERP Implementation Specialist' }, publisher: { '@type': 'Person', name: ME.name, logo: { '@type': 'ImageObject', url: `${SITE}/brand/icon-512.png` } },
     mainEntityOfPage: SITE + p.url, articleSection: p.category, keywords: p.tags.join(', '), wordCount: p.body.split(/\s+/).length, inLanguage: 'en-IN' }) + crumbLd(items)
     + `<meta property="article:published_time" content="${p.date}"><meta property="article:modified_time" content="${p.updated}"><meta property="article:section" content="${esc(p.category)}">${p.tags.map((t) => `<meta property="article:tag" content="${esc(t)}">`).join('')}`;
   const shareText = encodeURIComponent(`${p.title} ${SITE}${p.url}`);
@@ -289,7 +289,7 @@ ${crumbs(items)}
 ${p.cover ? `<div class="post-cover">${picture(p.cover, p.coverAlt, { eager: true })}</div>` : ''}
 <div class="prose">${html}</div>
 <div class="share"><a href="https://wa.me/?text=${shareText}" target="_blank" rel="noopener">Share on WhatsApp</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(SITE + p.url)}" target="_blank" rel="noopener">Share on LinkedIn</a><button id="copyLink" type="button">Copy link</button></div>
-<div class="author"><img src="${ME.photo}" alt="${ME.name}" width="56" height="56" loading="lazy"><div><strong>${ME.name}</strong><p>ERP, CRM and Power BI consultant in Ambala, India. MBA (Finance &amp; Operations), 5+ years building dashboards and business systems. <a href="/#contact" style="color:var(--accent)">Work with me →</a></p></div></div>
+<div class="author"><img src="${ME.photo}" alt="${ME.name}" width="56" height="56" loading="lazy"><div><strong>${ME.name}</strong><p>SAP, ERP and Power BI consultant in Ambala, India. MBA (Finance &amp; Operations), 6+ years implementing ERP and building dashboards and business systems. <a href="/#contact" style="color:var(--accent)">Work with me →</a></p></div></div>
 <div class="post-cta">${ctaBox}</div>
 </article>
 <aside class="aside">${toc.length > 1 ? `<div class="box toc"><p class="box-title">In this article</p>${toc.map((t) => `<a href="#${t.id}"${t.depth === 3 ? ' class="sub"' : ''}>${esc(t.text)}</a>`).join('')}</div>` : ''}${ctaBox}</aside></div>

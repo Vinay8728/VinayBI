@@ -160,3 +160,10 @@ html:not(.snap-on) .carousel-track,html:not(.snap-on) .cert-track,html:not(.snap
 /* the original "nav{...}" rule is for the top menu only */
 nav.crumbs,nav.foot-links,nav.chips{height:auto;justify-content:flex-start}
 nav.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
+
+/* hero: ERP skill chips + location line */
+.lede strong{color:var(--ink);font-weight:600}
+.hero-chips{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px;padding:0}
+.hero-chips li{font-family:'JetBrains Mono',monospace;font-size:12px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.hero-loc{font-size:13px;color:var(--ink-soft);margin-top:14px}
+.role-sub{display:block;font-family:'Space Grotesk',sans-serif;font-size:.72em;font-weight:500;color:var(--ink);margin-top:6px;letter-spacing:0}
