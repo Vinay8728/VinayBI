@@ -14,6 +14,7 @@ import path from 'node:path';
 import matter from 'gray-matter';
 import { marked } from 'marked';
 import sharp from 'sharp';
+import { icon } from './icons.mjs';
 
 const SITE = 'https://vinaybi.in';
 const ME = {
@@ -196,15 +197,32 @@ const crumbLd = (items) => jsonld({ '@context': 'https://schema.org', '@type': '
 const card = (p) => `<a class="pcard" href="${p.url}">
 <div class="pcard-img">${p.cover ? picture(p.cover, p.coverAlt) : ''}</div>
 <div class="pcard-body"><span class="pcard-cat">${esc(p.category)}</span><h2 class="pcard-title">${esc(p.title)}</h2><p>${esc(p.description)}</p><span class="pcard-meta">${fmtDate(p.date)} · ${p.minutes} min read</span></div></a>`;
-const ctaBox = `<div class="box cta"><p class="box-title">Need SAP, ERP or custom software?</p><p>Contact me anytime. Free first call, remote across India.</p>
+const ctaBox = `<div class="box cta"><p class="box-title">${icon('rocket')}Need SAP, ERP or custom software?</p><p>Contact me anytime. Free first call, remote across India.</p>
 <a class="btn btn-primary" href="https://wa.me/${ME.wa}?text=${encodeURIComponent('Hi Vinay, I read your blog and need help with an ERP/CRM project.')}" target="_blank" rel="noopener">WhatsApp me</a>
 <a class="btn" href="/#contact">Send project details</a></div>`;
+
+const SVC_ICON = { 'sap-implementation': 'factory', 'erp-implementation': 'layers', 'custom-erp-development': 'modules', 'sap-tally-busy-integration': 'link', 'crm-development': 'users', 'power-bi-dashboards': 'chart', 'google-sheets-automation': 'sheet' };
 
 // ---------- 7. build ----------
 await optimiseImages();
 const posts = loadPosts();
 const services = loadServices();
 const personRef = { '@type': 'Person', '@id': `${SITE}/#person`, name: ME.name, url: `${SITE}/` };
+
+// --- skills panel on the homepage (content/skills.json) ---
+const LEVELS = { Expert: 3, Advanced: 2, Moderate: 1 };
+const lvl = (n) => `<i class="lv lv${n}" aria-hidden="true"><b></b><b></b><b></b></i>`;
+function skillsHtml() {
+  const groups = JSON.parse(fs.readFileSync('content/skills.json', 'utf8'));
+  return `<div class="sk-legend reveal" aria-hidden="true">${Object.entries(LEVELS).map(([n, v]) => `<span>${lvl(v)}${n}</span>`).join('')}</div>
+      <div class="sk reveal">${groups.map((g) => `
+        <div class="sk-card${g.size ? ` sk-${g.size}` : ''}">
+          <h3><span class="sk-ic">${icon(g.icon)}</span>${esc(g.title)}</h3>
+          <ul>${g.skills.map((k) => { const [n, l] = Array.isArray(k) ? k : [k]; return `<li>${esc(n)}${l ? `${lvl(LEVELS[l])}<span class="sr-only"> (${l})</span>` : ''}</li>`; }).join('')}</ul>${g.flow ? `
+          <div class="sk-flow" aria-hidden="true">${g.flow.map(([i, t]) => `<span>${icon(i)}<em>${esc(t)}</em></span>`).join('')}</div>` : ''}
+        </div>`).join('')}
+      </div>`;
+}
 
 // --- homepage ---
 const FAQ = JSON.parse(fs.readFileSync('content/faq.json', 'utf8'));
@@ -225,11 +243,13 @@ home = home
   .replace('<!--FAQ_ITEMS-->', FAQ.map((f, i) => `<details${i === 0 ? ' open' : ''}><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('\n'))
   .replace('<!--LATEST_POSTS-->', posts.length ? `  <!-- ══════ LATEST BLOG POSTS ══════ -->
   <section id="latest"><div class="wrap">
-    <div class="sec-head reveal"><span class="sec-tag">// from the blog</span><div><h2 class="sec-title">Latest articles</h2><div class="sec-sub">Practical guides on ERP, CRM, Power BI and automation.</div></div></div>
+    <div class="sec-head reveal"><span class="sec-tag"><span class="sec-ic">${icon('pen')}</span>// from the blog</span><div><h2 class="sec-title">Latest articles</h2><div class="sec-sub">Practical guides on ERP, CRM, Power BI and automation.</div></div></div>
     <div class="posts reveal">${posts.slice(0, 3).map(card).join('')}</div>
     <a class="more-link" href="/blog/">See all articles →</a>
   </div></section>` : '')
-  .replace('<!--FLOAT_CTA-->', floatCta);
+  .replace('<!--FLOAT_CTA-->', floatCta)
+  .replace('<!--SKILLS-->', skillsHtml())
+  .replace(/<!--i:([a-z]+)-->/g, (_, n) => icon(n));
 for (const [rel, v] of Object.entries(heavyMap)) home = home.split(`src="${rel}"`).join(`src="/${v.out}" width="${v.w}" height="${v.h}"`);
 write('index.html', home);
 
@@ -284,15 +304,15 @@ for (const p of posts) {
 <main class="page"><div class="wrap">
 ${crumbs(items)}
 <div class="post-wrap"><article>
-<header class="page-head fade-up"><h1>${esc(p.title)}</h1><p>${esc(p.description)}</p>
-<div class="post-meta"><span>By <a href="/" rel="author">${ME.name}</a></span><span>${fmtDate(p.date)}</span>${p.updated !== p.date ? `<span>Updated ${fmtDate(p.updated)}</span>` : ''}<span>${p.minutes} min read</span><a href="/blog/category/${p.catSlug}/">${esc(p.category)}</a></div></header>
+<div class="page-head fade-up"><h1>${esc(p.title)}</h1><p>${esc(p.description)}</p>
+<div class="post-meta"><span>${icon('user')}By <a href="/" rel="author">${ME.name}</a></span><span>${icon('calendar')}${fmtDate(p.date)}</span>${p.updated !== p.date ? `<span>Updated ${fmtDate(p.updated)}</span>` : ''}<span>${icon('clock')}${p.minutes} min read</span><a href="/blog/category/${p.catSlug}/">${icon('tag')}${esc(p.category)}</a></div></div>
 ${p.cover ? `<div class="post-cover">${picture(p.cover, p.coverAlt, { eager: true })}</div>` : ''}
 <div class="prose">${html}</div>
 <div class="share"><a href="https://wa.me/?text=${shareText}" target="_blank" rel="noopener">Share on WhatsApp</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(SITE + p.url)}" target="_blank" rel="noopener">Share on LinkedIn</a><button id="copyLink" type="button">Copy link</button></div>
 <div class="author"><img src="${ME.photo}" alt="${ME.name}" width="56" height="56" loading="lazy"><div><strong>${ME.name}</strong><p>SAP, ERP and Power BI consultant in Ambala, India. MBA (Finance &amp; Operations), 6+ years implementing ERP and building dashboards and business systems. <a href="/#contact" style="color:var(--accent)">Work with me →</a></p></div></div>
 <div class="post-cta">${ctaBox}</div>
 </article>
-<aside class="aside">${toc.length > 1 ? `<div class="box toc"><p class="box-title">In this article</p>${toc.map((t) => `<a href="#${t.id}"${t.depth === 3 ? ' class="sub"' : ''}>${esc(t.text)}</a>`).join('')}</div>` : ''}${ctaBox}</aside></div>
+<aside class="aside">${toc.length > 1 ? `<div class="box toc"><p class="box-title">${icon('list')}In this article</p>${toc.map((t) => `<a href="#${t.id}"${t.depth === 3 ? ' class="sub"' : ''}>${esc(t.text)}</a>`).join('')}</div>` : ''}${ctaBox}</aside></div>
 ${related.length ? `<section class="related"><h2>Keep reading</h2><div class="posts">${related.map(card).join('')}</div></section>` : ''}
 </div></main>
 ${footer(services)}`);
@@ -309,12 +329,12 @@ for (const s of services) {
   write(`services/${s.slug}/index.html`, head({ title: s.seo_title || `${s.title} | Vinay Kumar`, description: s.description, url: s.url, extra: ld }) + `<body>${header('Services')}
 <main class="page"><div class="wrap">
 ${crumbs(items)}
-<div class="svc-hero fade-up"><div class="page-head"><h1>${esc(s.h1 || s.title)}</h1><p>${esc(s.intro || s.description)}</p>
+<div class="svc-hero fade-up"><div class="page-head"><span class="svc-icon">${icon(SVC_ICON[s.slug] || 'layers')}</span><h1>${esc(s.h1 || s.title)}</h1><p>${esc(s.intro || s.description)}</p>
 <div class="hero-cta" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px"><a class="btn btn-primary" href="https://wa.me/${ME.wa}?text=${encodeURIComponent(`Hi Vinay, I am interested in ${s.short || s.title}.`)}" target="_blank" rel="noopener">Discuss my project</a><a class="btn btn-ghost" href="/#contact">Send details</a></div></div>
-<div class="svc-points">${(s.points || []).map((x) => `<div>${esc(x)}</div>`).join('')}</div></div>
+<div class="svc-points">${(s.points || []).map((x) => `<div>${icon('tick')}<span>${esc(x)}</span></div>`).join('')}</div></div>
 <div class="post-wrap" style="margin-top:40px"><div><div class="prose">${html}</div>
 ${s.faq?.length ? `<h2 class="sec-title" style="margin:40px 0 16px">Questions</h2><div class="faq">${s.faq.map((f, i) => `<details${i === 0 ? ' open' : ''}><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>` : ''}
-</div><aside class="aside">${ctaBox}<div class="box"><p class="box-title">Other services</p>${services.filter((o) => o !== s).map((o) => `<a href="${o.url}" style="display:block;padding:4px 0;color:var(--ink-soft)">${esc(o.short || o.title)} →</a>`).join('')}</div></aside></div>
+</div><aside class="aside">${ctaBox}<div class="box"><p class="box-title">${icon('modules')}Other services</p>${services.filter((o) => o !== s).map((o) => `<a href="${o.url}" style="display:block;padding:4px 0;color:var(--ink-soft)">${icon(SVC_ICON[o.slug] || 'layers')}${esc(o.short || o.title)}</a>`).join('')}</div></aside></div>
 ${rel.length ? `<section class="related"><h2>Related articles</h2><div class="posts">${rel.map(card).join('')}</div></section>` : ''}
 </div></main>
 ${footer(services)}`);

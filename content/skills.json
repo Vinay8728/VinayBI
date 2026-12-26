@@ -1,0 +1,15 @@
+[
+  { "title": "SAP & ERP", "icon": "factory", "size": "main",
+    "flow": [["doc", "Quotation"], ["tree", "BOM"], ["factory", "Production"], ["truck", "Dispatch"]],
+    "skills": ["SAP PP", "SAP SD", "Odoo", "Infor LN", ["ERP Systems", "Advanced"], "UAT", "Multi-Level BOM", "Production Orders", "RM / WIP", "Quotation", "Tranzact"] },
+  { "title": "Integration", "icon": "link",
+    "skills": ["SAP Inbound & Outbound", "Tally", "Busy", "MCP / CLI", "ERP Data Loading"] },
+  { "title": "Custom Software & AI", "icon": "code",
+    "skills": ["Custom ERP", ["Google Apps Script", "Advanced"], "Claude AI", "Supabase", "Cloudflare", "Netlify", "HTML"] },
+  { "title": "BI & Analytics", "icon": "chart",
+    "skills": [["Power BI", "Advanced"], ["Data Visualization", "Expert"], ["Google Data Studio", "Advanced"], ["SQL", "Moderate"], "KPI Dashboards", "Data Modeling"] },
+  { "title": "Excel & Reporting", "icon": "sheet",
+    "skills": [["Microsoft Excel", "Expert"], ["Google Sheets", "Expert"], "Report Automation", "Pivot Tables", "Budget vs Actuals", "Variance"] },
+  { "title": "Business & Operations", "icon": "briefcase", "size": "wide",
+    "skills": ["Requirements", "Stakeholder Management", "Process Improvement", "Costing & Budgeting", "Forecasting"] }
+]
