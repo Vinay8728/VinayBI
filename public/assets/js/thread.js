@@ -1,6 +1,6 @@
-/* The connecting line: one thin line starts at the photo (vinaybi mark), runs down the left of the page
-   and plugs into the icon of every section. It draws itself as you scroll, and a short glowing
-   streak keeps running along the part that is on screen. */
+/* The connecting line: one thin line starts behind the photo, runs down the left of the page
+   and plugs into the icon of every section. It draws itself as you scroll, and a small soft
+   light keeps gliding along the part that is on screen. */
 (function () {
   var hero = document.querySelector('.hero .photo-frame');
   var main = document.getElementById('top');
@@ -13,7 +13,8 @@
   document.body.appendChild(svg);
   if (getComputedStyle(document.body).position === 'static') document.body.style.position = 'relative';
 
-  var trunk, len = 0, pts = [], branches = [], shown = 0, run = [], pos = -1, last = 0;
+  var trunk, len = 0, pts = [], branches = [], shown = 0, goal = 0, light, run = [], pos = -1, alpha = 0, last = 0;
+  var TAIL = 46, SPEED = 0.2;                            // light: length in px, speed in px per ms
 
   function el(tag, attrs, parent) {
     var e = document.createElementNS(NS, tag);
@@ -40,9 +41,9 @@
     if (!list.length) return;
     var wrapEl = main.querySelector('.wrap'), pad = parseFloat(getComputedStyle(wrapEl).paddingLeft) || 16;
     var x = Math.max(6, box(wrapEl).l + pad - 26);      // the line's lane, just left of the content
-    var p = box(hero), sx = p.cx, by = p.b + 4, sy = by + 17, r = 14;
+    var p = box(hero), sx = p.cx, sy = p.b - 34, r = 14;   // starts behind the photo, so it always looks attached
     var first = box(list[0]), end = box(list[list.length - 1]);
-    var dropY = Math.max(sy + 20, Math.min(box(hero.closest('.hero')).b - 20, first.t - 40));   // below the numbers, above the next section
+    var dropY = Math.max(p.b + 34, Math.min(box(hero.closest('.hero')).b - 20, first.t - 40));   // below the numbers, above the next section
     var q = Math.min(8, Math.max(3, end.l - x - 2));    // the bend into an icon
     var d = 'M' + sx + ',' + sy + 'V' + (dropY - r) + 'Q' + sx + ',' + dropY + ' ' + (sx - r) + ',' + dropY +
             'H' + (x + r) + 'Q' + x + ',' + dropY + ' ' + x + ',' + (dropY + r) + 'V' + (end.cy - q);
@@ -61,28 +62,42 @@
       branches.push({ y: y, els: els });
     });
 
-    // the line starts from the vinaybi mark at the photo
-    var s = el('g', { class: 'start', transform: 'translate(' + (sx - 17) + ',' + (by - 17) + ')' });
-    el('rect', { width: 34, height: 34, rx: 10 }, s);
-    var m = el('g', { transform: 'translate(5,5) scale(.5)' }, s);
-    el('path', { d: 'M8.26,10.41 Q7.40,8.00 9.96,8.00 L15.04,8.00 Q17.60,8.00 18.45,10.42 L27.95,37.58 Q28.80,40.00 26.24,40.00 L21.36,40.00 Q18.80,40.00 17.94,37.59 Z', style: 'fill:#4F46E5' }, m);
-    el('path', { d: 'M29.55,10.42 Q30.40,8.00 32.96,8.00 L38.04,8.00 Q40.60,8.00 39.74,10.41 L30.06,37.59 Q29.20,40.00 26.64,40.00 L21.76,40.00 Q19.20,40.00 20.05,37.58 Z', style: 'fill:#12C2AE' }, m);
-    el('path', { d: 'M24,26.3 L27.95,37.58 Q28.80,40 26.24,40 L21.76,40 Q19.2,40 20.05,37.58 Z', style: 'fill:#1E1B4B' }, m);
-
-    // the streak: [length in px, class], longest and faintest first
-    if (!reduce) run = [[84, 'halo'], [92, 'halo2'], [100, 'halo3'], [120, 'tail'], [72, 'mid'], [22, 'head']].map(function (a) { return { n: a[0], e: el('polyline', { class: 'run ' + a[1], fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }) }; });
+    // the light: stacked soft layers, long and faint to short and bright, so the tail fades evenly
+    if (!reduce) {
+      light = el('g', { opacity: 0 });
+      [[1, 13, .05], [.85, 9, .07], [.7, 6, .1]].forEach(function (a) { layer(a[0], a[1], a[2], '#6366f1'); });
+      for (var k = 10; k >= 1; k--) layer(k / 10, 2.4, .2, k > 4 ? '#6366f1' : '#2bb7c4');
+    }
+    shown = 0;
     update();
+  }
+
+  function layer(part, width, op, color) {
+    run.push({ n: TAIL * part, e: el('polyline', { class: 'run', 'stroke-width': width, 'stroke-opacity': op, style: 'stroke:' + color }) });
+  }
+  // exact point at any length (between the stored ones), so the light never moves in steps
+  function pt(l) {
+    var i = l / STEP, a = Math.min(pts.length - 1, Math.floor(i)), b = Math.min(pts.length - 1, a + 1), f = i - a;
+    return (pts[a][0] + (pts[b][0] - pts[a][0]) * f).toFixed(2) + ',' + (pts[a][1] + (pts[b][1] - pts[a][1]) * f).toFixed(2);
+  }
+  function piece(a, b) {
+    var out = [pt(a)];
+    for (var i = Math.floor(a / STEP) + 1; i * STEP < b; i++) out.push(pts[i].join(','));
+    out.push(pt(b));
+    return out.join(' ');
   }
 
   // first point of the line at or below this height
   function at(y) { var a = 0, b = pts.length; while (a < b) { var m = (a + b) >> 1; if (pts[m][1] < y) a = m + 1; else b = m; } return a * STEP; }
 
+  function draw(l) { shown = l; trunk.style.strokeDashoffset = len - l; }
+
   // how much of the line is drawn: everything down to ~75% of the screen
   function update() {
     if (!trunk) return;
     var limit = reduce ? Infinity : scrollY + innerHeight * 0.75;
-    shown = Math.min(len, Math.max(60, at(limit)));
-    trunk.style.strokeDashoffset = len - shown;
+    goal = Math.min(len, Math.max(60, at(limit)));
+    if (reduce || !shown) draw(goal);                     // first time: at once; after that it eases in tick()
     branches.forEach(function (b) {
       var on = b.y <= limit;
       b.els.forEach(function (e) { e.classList.toggle('on', on); });
@@ -91,15 +106,17 @@
 
   function tick(now) {
     requestAnimationFrame(tick);
-    var dt = Math.min(50, now - last); last = now;
-    if (!trunk || !run.length) return;
-    var from = at(scrollY - 20), to = shown;
-    if (pos < from || pos > to + 120) pos = from;        // keep it running on the visible part
-    pos += dt * 0.36;                                    // 360 px per second
-    run.forEach(function (s) {
-      var a = Math.max(0, pos - s.n), b = Math.min(to, pos);
-      s.e.setAttribute('points', b - a > STEP ? pts.slice(Math.floor(a / STEP), Math.floor(b / STEP) + 1).join(' ') : '');
-    });
+    var dt = Math.min(60, now - last); last = now;
+    if (!trunk || !light) return;
+    var gap = goal - shown;                               // the line follows the scroll softly
+    if (gap) draw(Math.abs(gap) < 0.5 ? goal : shown + gap * (1 - Math.exp(-dt / 140)));
+    var from = at(scrollY + 40), to = shown;
+    if (pos < from - 60 || pos >= to) { pos = from; alpha = 0; }   // start again at the top of the screen
+    pos = Math.min(to, pos + dt * SPEED);
+    alpha = Math.min(1, alpha + dt / 450);                // fades in, and fades out before the end
+    var o = alpha * Math.min(1, (to - pos) / 90);
+    light.setAttribute('opacity', (o * o * (3 - 2 * o)).toFixed(3));
+    run.forEach(function (s) { s.e.setAttribute('points', piece(Math.max(0, pos - s.n), pos)); });
   }
 
   var tm;

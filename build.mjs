@@ -210,16 +210,12 @@ const services = loadServices();
 const personRef = { '@type': 'Person', '@id': `${SITE}/#person`, name: ME.name, url: `${SITE}/` };
 
 // --- skills panel on the homepage (content/skills.json) ---
-const LEVELS = { Expert: 3, Advanced: 2, Moderate: 1 };
-const lvl = (n) => `<i class="lv lv${n}" aria-hidden="true"><b></b><b></b><b></b></i>`;
 function skillsHtml() {
   const groups = JSON.parse(fs.readFileSync('content/skills.json', 'utf8'));
-  return `<div class="sk-legend reveal" aria-hidden="true">${Object.entries(LEVELS).map(([n, v]) => `<span>${lvl(v)}${n}</span>`).join('')}</div>
-      <div class="sk reveal">${groups.map((g) => `
-        <div class="sk-card${g.size ? ` sk-${g.size}` : ''}">
-          <h3><span class="sk-ic">${icon(g.icon)}</span>${esc(g.title)}</h3>
-          <ul>${g.skills.map((k) => { const [n, l] = Array.isArray(k) ? k : [k]; return `<li>${esc(n)}${l ? `${lvl(LEVELS[l])}<span class="sr-only"> (${l})</span>` : ''}</li>`; }).join('')}</ul>${g.flow ? `
-          <div class="sk-flow" aria-hidden="true">${g.flow.map(([i, t]) => `<span>${icon(i)}<em>${esc(t)}</em></span>`).join('')}</div>` : ''}
+  return `<div class="sk reveal">${groups.map((g) => `
+        <div class="sk-row">
+          <div class="sk-head"><span class="sk-ic">${icon(g.icon)}</span><div><h3>${esc(g.title)}</h3><p>${esc(g.note || '')}</p></div></div>
+          <ul>${g.skills.map((k, i) => { const [n, l] = Array.isArray(k) ? k : [k]; return `<li${i < (g.top || 0) ? ' class="top"' : ''}>${esc(n)}${l ? ` <small>${esc(l)}</small>` : ''}</li>`; }).join('')}</ul>
         </div>`).join('')}
       </div>`;
 }

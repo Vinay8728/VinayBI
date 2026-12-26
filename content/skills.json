@@ -1,15 +1,14 @@
 [
-  { "title": "SAP & ERP", "icon": "factory", "size": "main",
-    "flow": [["doc", "Quotation"], ["tree", "BOM"], ["factory", "Production"], ["truck", "Dispatch"]],
+  { "title": "SAP & ERP", "note": "Implementation", "icon": "factory", "top": 4,
     "skills": ["SAP PP", "SAP SD", "Odoo", "Infor LN", ["ERP Systems", "Advanced"], "UAT", "Multi-Level BOM", "Production Orders", "RM / WIP", "Quotation", "Tranzact"] },
-  { "title": "Integration", "icon": "link",
+  { "title": "Integration", "note": "Live data, both ways", "icon": "link", "top": 3,
     "skills": ["SAP Inbound & Outbound", "Tally", "Busy", "MCP / CLI", "ERP Data Loading"] },
-  { "title": "Custom Software & AI", "icon": "code",
+  { "title": "Custom Software & AI", "note": "Front end + back end", "icon": "code", "top": 2,
     "skills": ["Custom ERP", ["Google Apps Script", "Advanced"], "Claude AI", "Supabase", "Cloudflare", "Netlify", "HTML"] },
-  { "title": "BI & Analytics", "icon": "chart",
+  { "title": "BI & Analytics", "note": "Dashboards", "icon": "chart", "top": 3,
     "skills": [["Power BI", "Advanced"], ["Data Visualization", "Expert"], ["Google Data Studio", "Advanced"], ["SQL", "Moderate"], "KPI Dashboards", "Data Modeling"] },
-  { "title": "Excel & Reporting", "icon": "sheet",
+  { "title": "Excel & Reporting", "note": "Automation", "icon": "sheet", "top": 2,
     "skills": [["Microsoft Excel", "Expert"], ["Google Sheets", "Expert"], "Report Automation", "Pivot Tables", "Budget vs Actuals", "Variance"] },
-  { "title": "Business & Operations", "icon": "briefcase", "size": "wide",
+  { "title": "Business & Operations", "note": "Process side", "icon": "briefcase", "top": 0,
     "skills": ["Requirements", "Stakeholder Management", "Process Improvement", "Costing & Budgeting", "Forecasting"] }
 ]
