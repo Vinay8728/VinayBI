@@ -63,7 +63,7 @@ Zip file khud repo mein mat daalna: woh khulegi nahi.
    - Project name: `vinaybi` (yeh `wrangler.jsonc` ke `name` se match hona zaroori hai)
    - Build command: `npm run build`
    - Deploy command: `npx wrangler deploy`
-3. Test link: `https://vinaybi.hblvinay.workers.dev`
+3. Test link: `https://vinaybi.vinay-xlup.workers.dev`
 
 ## Local par chalana
 ```

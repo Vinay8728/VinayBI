@@ -38,7 +38,10 @@
   function build() {
     svg.innerHTML = '';
     branches = [];
-    var W = document.documentElement.scrollWidth, H = document.documentElement.scrollHeight;
+    // collapse the drawing first, so its own old size is never counted as page height
+    // (otherwise an empty area stays below the footer when the page gets shorter)
+    svg.setAttribute('width', 0); svg.setAttribute('height', 0);
+    var W = document.documentElement.clientWidth, H = Math.ceil(document.body.getBoundingClientRect().height);
     svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
 
     var wrap = rect(main.querySelector('.wrap'));
