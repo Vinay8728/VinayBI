@@ -50,12 +50,12 @@ Future date wali ya `draft: true` wali post live nahi hoti.
 - Photos WebP mein chhoti (1600px tak), tez load
 - `sitemap.xml`, `rss.xml`, `robots.txt`, Google structured data (BlogPosting, Breadcrumb, FAQ, Service, ProfessionalService)
 
-## Website update karna (koi bot nahi)
-Is repo mein koi GitHub Action / bot nahi hai. Update ka tareeka:
-1. Computer par zip ko unzip (Extract) karo.
-2. GitHub repo → **Add file → Upload files** → folder ke ANDAR ki saari files aur folders drag karo → **Commit changes**.
-3. Cloudflare 1–2 minute mein isi repo se naya version bana deta hai.
-Zip file khud repo mein mat daalna: woh khulegi nahi.
+## Website update karna (seedha zip upload)
+1. GitHub repo → **Add file → Upload files** → zip file daalo → **Commit changes**. Extract karne ki zaroorat nahi.
+2. `.github/workflows/unzip-upload.yml` zip kholta hai, site build karke check karta hai, files sahi jagah rakhta hai aur zip hata deta hai.
+3. Cloudflare naya version bana deta hai.
+Status: repo ka **Actions** tab. Laal nishaan aaye to live site par koi asar nahi hota.
+Yeh automation sirf isi repo ki files badalta hai. Naya repo ya naya Worker nahi banata.
 
 ## Cloudflare par deploy (sirf ek baar)
 1. GitHub par ek hi repo: `Vinay8728/VinayBI`.

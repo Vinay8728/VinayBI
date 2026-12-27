@@ -1,8 +1,8 @@
-/* The connecting line: one thin line starts behind the photo, runs down the left of the page
+/* The connecting line: one thin line starts behind the numbers card, runs down the left of the page
    and plugs into the icon of every section. It draws itself as you scroll, and a small soft
    light keeps gliding along the part that is on screen. */
 (function () {
-  var hero = document.querySelector('.hero .photo-frame');
+  var hero = document.querySelector('.hero .hero-meta');
   var main = document.getElementById('top');
   if (!hero || !main) return;
   var NS = 'http://www.w3.org/2000/svg', STEP = 4;
@@ -41,7 +41,7 @@
     if (!list.length) return;
     var wrapEl = main.querySelector('.wrap'), pad = parseFloat(getComputedStyle(wrapEl).paddingLeft) || 16;
     var x = Math.max(6, box(wrapEl).l + pad - 26);      // the line's lane, just left of the content
-    var p = box(hero), sx = p.cx, sy = p.b - 34, r = 14;   // starts behind the photo, so it always looks attached
+    var p = box(hero), sx = p.cx, sy = p.b - 34, r = 14;   // starts behind the numbers card, so it always looks attached
     var first = box(list[0]), end = box(list[list.length - 1]);
     var dropY = Math.max(p.b + 34, Math.min(box(hero.closest('.hero')).b - 20, first.t - 40));   // below the numbers, above the next section
     var q = Math.min(8, Math.max(3, end.l - x - 2));    // the bend into an icon

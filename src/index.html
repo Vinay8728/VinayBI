@@ -886,6 +886,7 @@
 </style>
 <link rel="stylesheet" href="/assets/css/extra.css">
 <script src="/assets/js/thread.js" defer></script>
+<script src="/assets/js/banner.js" defer></script>
 </head>
 <body>
 
@@ -916,10 +917,15 @@
 
   <!-- ══════ HERO ══════ -->
   <section class="hero" id="hero">
+    <div class="hb-bg" aria-hidden="true"><canvas></canvas></div>
     <div class="wrap">
       <div class="hero-grid">
         <div class="hero-copy">
-          <span class="eyebrow reveal"><span class="pulse"></span> Open to Opportunities</span>
+          <div class="hb">
+            <span class="hb-tile"><img src="/brand/vinaybi-mark.svg" alt="" width="92" height="92"></span>
+            <div><div class="hb-word">vinay<b>bi</b></div><p class="hb-hook">One system. Zero double entry.</p></div>
+          </div>
+          <span class="eyebrow reveal"><span class="pulse"></span> Open to relocate globally</span>
           <p class="hero-greeting reveal">Hello, I'm</p>
           <h1 class="reveal"><span class="word"><span>Vinay</span></span> <span class="word"><span>Kumar</span></span><span class="sr-only"> — SAP and ERP implementation specialist, custom ERP developer and Power BI consultant in India</span></h1>
           <p class="role-tag reveal"><span class="grad">SAP/ERP Implementation Specialist</span><span class="role-sub">SAP · Odoo · Infor LN · ERP Developer · Data Analytics</span></p>
@@ -932,31 +938,25 @@
             </a>
             <a href="#hire" class="btn btn-primary">Hire me for SAP / ERP</a>
           </div>
-          <p class="hero-loc reveal"><!--i:pin-->Ambala, India · Open to relocate globally</p>
-          <div class="hero-meta reveal">
-            <div class="m"><span class="num" data-count="6" data-suffix="+">6+</span><span class="lbl"><!--i:briefcase-->Years Experience</span></div>
-            <div class="m"><span class="num" data-count="99" data-suffix="%">99%</span><span class="lbl"><!--i:target-->Report Accuracy</span></div>
-            <div class="m"><span class="num" data-count="70" data-suffix="%">70%</span><span class="lbl"><!--i:clock-->Time Saved</span></div>
-            <div class="m"><span class="num">MBA</span><span class="lbl"><!--i:coins-->Finance &amp; Ops</span></div>
-          </div>
+          <p class="hero-loc reveal"><!--i:pin-->Based in Ambala, India</p>
         </div>
 
         <div class="hero-art reveal">
-          <div class="panel-float">
-            <div class="win photo-frame" style="background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(22,24,29,.4)">
-              <div style="display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);background:var(--line-soft)">
-                <span style="display:flex;gap:5px"><i style="width:9px;height:9px;border-radius:50%;background:#f0625d;display:block"></i><i style="width:9px;height:9px;border-radius:50%;background:#f5bd4f;display:block"></i><i style="width:9px;height:9px;border-radius:50%;background:#5ec269;display:block"></i></span>
-                <span class="mono" style="font-size:11px;color:var(--ink-soft);margin-left:5px">vinaybi.in</span>
-                <span class="mono" style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--ok)"><i style="width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft);display:block"></i>available</span>
-              </div>
-              <img src="assets/hero.png" alt="Vinay Kumar — SAP &amp; ERP Implementation Specialist" fetchpriority="high" decoding="async">
-            </div>
+          <div class="person">
+            <img src="/assets/vinay-portrait.webp" alt="Vinay Kumar — SAP &amp; ERP Implementation Specialist" width="818" height="950" fetchpriority="high" decoding="async">
+            <i class="person-fade"></i>
+            <div class="float-badge float-badge-1"><strong>6+</strong><small>Years Exp.</small></div>
+            <div class="float-badge float-badge-2"><strong>MBA</strong><small>Finance &amp; Ops</small></div>
+            <div class="float-badge float-badge-3"><strong>SAP</strong><small>PP / SD · ERP</small></div>
           </div>
-          <div class="float-badge float-badge-1"><strong>6+</strong><small>Years Exp.</small></div>
-          <div class="float-badge float-badge-2"><strong>MBA</strong><small>Finance &amp; Ops</small></div>
-          <div class="float-badge float-badge-3"><strong>SAP</strong><small>PP / SD · ERP</small></div>
         </div>
       </div>
+        <div class="hero-meta reveal">
+          <div class="m"><span class="num" data-count="6" data-suffix="+">6+</span><span class="lbl"><!--i:briefcase-->Years Experience</span></div>
+          <div class="m"><span class="num" data-count="99" data-suffix="%">99%</span><span class="lbl"><!--i:target-->Report Accuracy</span></div>
+          <div class="m"><span class="num" data-count="70" data-suffix="%">70%</span><span class="lbl"><!--i:clock-->Time Saved</span></div>
+          <div class="m"><span class="num">MBA</span><span class="lbl"><!--i:coins-->Finance &amp; Ops</span></div>
+        </div>
     </div>
   </section>
 
