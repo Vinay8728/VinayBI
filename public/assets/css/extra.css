@@ -272,3 +272,17 @@ nav.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
   .hero-meta .m:nth-child(n+3){border-top:1px solid var(--line)}
 }
 body.loaded .hero .hero-meta.reveal{opacity:1;transform:none;filter:none;transition:opacity .7s .35s,transform .7s .35s}
+
+/* photo bubbles: five places around the portrait, none of them over the face (see badges.js) */
+.person .float-badge{white-space:nowrap;scale:1;transition:opacity .38s ease,scale .38s cubic-bezier(.3,1.3,.5,1)}
+body.loaded .person .float-badge.hop{opacity:0!important;scale:.86}
+.person .float-badge.slot-l1{top:8%;bottom:auto;left:auto;right:88%}
+.person .float-badge.slot-l2{top:56%;bottom:auto;left:auto;right:80%}
+.person .float-badge.slot-r1{top:4%;bottom:auto;left:66%;right:auto}
+.person .float-badge.slot-r2{top:21%;bottom:auto;left:52%;right:auto}
+.person .float-badge.slot-r3{top:57%;bottom:auto;left:auto;right:-14px}
+@media(max-width:600px){
+  .person .float-badge.slot-l1{top:41%;right:auto;left:-22px}
+  .person .float-badge.slot-l2{top:65%;right:auto;left:-22px}
+  .person .float-badge.slot-r1{top:0;left:auto;right:-14px}
+}
