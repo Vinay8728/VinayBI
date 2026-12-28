@@ -42,9 +42,20 @@ const I = {
   truck: ['<path d="M2.500 5.500h12v11h-12zM14.500 9.500h4l3 3.500v3.500h-7"/>', '<circle cx="7" cy="18" r="2"/><circle cx="17.500" cy="18" r="2"/>'],
   doc: ['<path d="M6 2.500h8l5 5v14H6z"/>', '<path d="M9.500 12h6M9.500 16h6M14 2.500v5h5"/>'],
   tree: ['<rect x="9" y="3" width="6" height="5" rx="1.300"/><rect x="2.500" y="16" width="6" height="5" rx="1.300"/><rect x="15.500" y="16" width="6" height="5" rx="1.300"/>', '<path d="M12 8v4M5.500 16v-4h13v4"/>'],
+  trash: ['<path d="M5 7h14l-1 13.500H6z"/>', '<path d="M3 7h18M9 7V3.500h6V7M10 11v5.500M14 11v5.500"/>'],
+  eye: ['<path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/>', '<circle cx="12" cy="12" r="2.800"/>'],
+  upload: ['<path d="M4 15v5h16v-5"/>', '<path d="M12 15.500v-12M7.500 8 12 3.500 16.500 8"/>'],
+  image: ['<rect x="3" y="4" width="18" height="16" rx="2.500"/>', '<circle cx="8.500" cy="9" r="1.600"/><path d="m4 18 5.500-5.500 3.500 3.500 3-3 4.500 4.500"/>'],
+  up: ['<path d="m6 14.500 6-6 6 6"/>', ''],
+  down: ['<path d="m6 9.500 6 6 6-6"/>', ''],
+  grip: ['<path d="M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01"/>', ''],
+  lock: ['<rect x="4.500" y="10.500" width="15" height="10.500" rx="2.500"/>', '<path d="M8 10.500V7a4 4 0 0 1 8 0v3.500M12 14.500v2.500"/>'],
+  logout: ['<path d="M14 4H5v16h9"/>', '<path d="M10 12h11M17 8l4 4-4 4"/>'],
+  back: ['<path d="M20 12H4M10 6l-6 6 6 6"/>', ''],
 };
 export const icon = (name, cls = '') => {
   if (!I[name]) throw new Error(`Unknown icon: ${name}`);
   const [a, b] = I[name];
   return `<svg class="vi${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${a}${b ? `<g class="b">${b}</g>` : ''}</svg>`;
 };
+export const iconNames = Object.keys(I);

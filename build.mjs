@@ -4,6 +4,7 @@
 //   src/index.html          the original homepage (kept as it was, with a
 //                           few markers where new parts are filled in)
 //   content/blog/*.md       one file per blog post
+//   content/blog-order.json order of the posts (saved by the Blog Manager)
 //   content/services/*.md  one file per service page
 //   public/                 images, PDFs, logo, editor (/admin) — copied as is
 //
@@ -14,7 +15,7 @@ import path from 'node:path';
 import matter from 'gray-matter';
 import { marked } from 'marked';
 import sharp from 'sharp';
-import { icon } from './icons.mjs';
+import { icon, iconNames } from './icons.mjs';
 
 const SITE = 'https://vinaybi.in';
 const ME = {
@@ -24,7 +25,7 @@ const ME = {
 };
 const POSTS_PER_PAGE = 12;
 const OUT = 'dist';
-const today = new Date().toISOString().slice(0, 10);
+const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10); // date in India
 
 // ---------- small helpers ----------
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -39,6 +40,7 @@ const readingTime = (text) => Math.max(1, Math.round(text.split(/\s+/).length / 
 // ---------- 1. fresh dist/, copy public/ ----------
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.cpSync('public', OUT, { recursive: true });
+fs.rmSync(`${OUT}/admin/config.yml`, { force: true }); // settings of the old editor, no longer used
 
 // ---------- 2. images: make light WebP copies (max 1600px wide) ----------
 const IMG_DIR = 'public/images/blog';
@@ -83,6 +85,12 @@ write('assets/css/site.css', siteCss);
 
 // ---------- 4. read posts + service pages ----------
 const CATS = new Map(); // slug -> name
+// Order: posts in content/blog-order.json keep that order. A post that is not in it yet (a new one) comes first, newest on top.
+let order = [];
+try { order = JSON.parse(fs.readFileSync('content/blog-order.json', 'utf8')); } catch { /* no saved order: newest first */ }
+if (!Array.isArray(order)) order = [];
+const byDate = (a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+const byOrder = (a, b) => order.indexOf(a.slug) - order.indexOf(b.slug) || byDate(a, b);
 function loadPosts() {
   const dir = 'content/blog';
   return fs.readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => {
@@ -90,13 +98,12 @@ function loadPosts() {
     const slug = data.slug ? slugify(data.slug) : f.replace(/\.md$/, '').replace(/^\d{4}-\d{2}-\d{2}-/, '');
     const date = isoDate(data.date) || today;
     const category = data.category || 'General';
-    CATS.set(slugify(category), category);
     return {
       slug, date, updated: isoDate(data.updated) || date, title: data.title || slug, description: data.description || '',
       category, catSlug: slugify(category), tags: data.tags || [], cover: data.cover || '', coverAlt: data.cover_alt || data.title || '',
       draft: data.draft === true, body: content, minutes: readingTime(content), url: `/blog/${slug}/`,
     };
-  }).filter((p) => !p.draft && p.date <= today).sort((a, b) => (a.date < b.date ? 1 : -1));
+  }).filter((p) => !p.draft && p.date <= today).sort(byOrder);
 }
 function loadServices() {
   const dir = 'content/services';
@@ -128,6 +135,8 @@ function renderMd(md) {
     const ext = /^https?:\/\//.test(href) && !href.startsWith(SITE);
     return `<a href="${esc(href)}"${title ? ` title="${esc(title)}"` : ''}${ext ? ' target="_blank" rel="noopener"' : ''}>${text}</a>`;
   };
+  // raw HTML in a post: no scripts, frames, forms or event handlers
+  renderer.html = ({ text }) => text.replace(/<\/?(?:script|style|iframe|object|embed|form|link|meta|base)\b[^>]*>/gi, '').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
   const html = marked.parse(md, { renderer, gfm: true });
   return { html, toc };
 }
@@ -206,6 +215,7 @@ const SVC_ICON = { 'sap-implementation': 'factory', 'erp-implementation': 'layer
 // ---------- 7. build ----------
 await optimiseImages();
 const posts = loadPosts();
+for (const p of posts) CATS.set(p.catSlug, p.category);
 const services = loadServices();
 const personRef = { '@type': 'Person', '@id': `${SITE}/#person`, name: ME.name, url: `${SITE}/` };
 
@@ -262,7 +272,7 @@ ${crumbs(crumbItems)}
 <div class="page-head fade-up"><h1>${esc(h1)}</h1><p>${esc(intro)}</p></div>
 <div class="chips"><a href="/blog/"${!basePath.includes('/category/') ? ' class="on"' : ''}>All</a>${[...CATS].map(([s, n]) => `<a href="/blog/category/${s}/"${basePath === `/blog/category/${s}/` ? ' class="on"' : ''}>${esc(n)}</a>`).join('')}</div>
 ${list.length ? `<div class="posts">${list.map(card).join('')}</div>` : '<p>No articles yet.</p>'}
-${pages > 1 ? `<nav class="chips" aria-label="Pages">${prev ? `<a href="${prev}">← Newer</a>` : ''}<a class="on">Page ${pageNo} of ${pages}</a>${next ? `<a href="${next}">Older →</a>` : ''}</nav>` : ''}
+${pages > 1 ? `<nav class="chips" aria-label="Pages">${prev ? `<a href="${prev}">← Previous</a>` : ''}<a class="on">Page ${pageNo} of ${pages}</a>${next ? `<a href="${next}">Next →</a>` : ''}</nav>` : ''}
 <div class="post-cta">${ctaBox}</div>
 </div></main>
 ${footer(services)}`;
@@ -344,11 +354,11 @@ ${footer(services)}`);
 
 // ---------- 8. sitemap, RSS, robots, manifest, headers ----------
 const urls = [
-  { loc: '/', lastmod: posts[0]?.date || today, pri: '1.0', img: '/assets/og-card.png' },
+  { loc: '/', lastmod: [...posts].sort(byDate)[0]?.date || today, pri: '1.0', img: '/assets/og-card.png' },
   ...services.map((s) => ({ loc: s.url, lastmod: today, pri: '0.9' })),
-  { loc: '/blog/', lastmod: posts[0]?.date || today, pri: '0.8' },
+  { loc: '/blog/', lastmod: [...posts].sort(byDate)[0]?.date || today, pri: '0.8' },
   ...posts.map((p) => ({ loc: p.url, lastmod: p.updated, pri: '0.7', img: p.cover ? (imgInfo.get(p.cover)?.webp || p.cover) : '' })),
-  ...[...CATS.keys()].map((c) => ({ loc: `/blog/category/${c}/`, lastmod: posts.find((p) => p.catSlug === c)?.date || today, pri: '0.5' })),
+  ...[...CATS.keys()].map((c) => ({ loc: `/blog/category/${c}/`, lastmod: [...posts].sort(byDate).find((p) => p.catSlug === c)?.date || today, pri: '0.5' })),
 ];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
@@ -359,7 +369,7 @@ write('rss.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
 <title>vinaybi — Vinay Kumar's blog</title><link>${SITE}/blog/</link><description>ERP, CRM, Power BI and automation guides.</description><language>en-in</language>
 <atom:link href="${SITE}/rss.xml" rel="self" type="application/rss+xml"/>
-${posts.slice(0, 30).map((p) => `<item><title>${esc(p.title)}</title><link>${SITE}${p.url}</link><guid>${SITE}${p.url}</guid><pubDate>${new Date(`${p.date}T09:00:00+05:30`).toUTCString()}</pubDate><category>${esc(p.category)}</category><description>${esc(p.description)}</description></item>`).join('\n')}
+${[...posts].sort(byDate).slice(0, 30).map((p) => `<item><title>${esc(p.title)}</title><link>${SITE}${p.url}</link><guid>${SITE}${p.url}</guid><pubDate>${new Date(`${p.date}T09:00:00+05:30`).toUTCString()}</pubDate><category>${esc(p.category)}</category><description>${esc(p.description)}</description></item>`).join('\n')}
 </channel></rss>
 `);
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${SITE}/sitemap.xml\n`);
@@ -378,6 +388,18 @@ write('_headers', `/*
   Cache-Control: public, max-age=2592000
 /admin/*
   X-Robots-Tag: noindex
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 `);
+
+// --- Blog Manager (/admin/): icons, helper libraries, and which commit is live ---
+const adminHtml = `${OUT}/admin/index.html`;
+fs.writeFileSync(adminHtml, fs.readFileSync(adminHtml, 'utf8').replace(/<!--i:([a-z]+)-->/g, (_, n) => icon(n)));
+write('admin/icons.js', `window.VI=${JSON.stringify(Object.fromEntries(iconNames.map((n) => [n, icon(n)])))};\n`);
+for (const [from, to] of [['turndown/dist/turndown.js', 'turndown.js'], ['turndown-plugin-gfm/dist/turndown-plugin-gfm.js', 'turndown-gfm.js'],
+  ['dompurify/dist/purify.min.js', 'purify.js'], ['marked/marked.min.js', 'marked.js']]) {
+  fs.mkdirSync(`${OUT}/admin/lib`, { recursive: true });
+  fs.copyFileSync(`node_modules/${from}`, `${OUT}/admin/lib/${to}`);
+}
+write('admin/build.json', JSON.stringify({ commit: process.env.WORKERS_CI_COMMIT_SHA || '', at: new Date().toISOString() }));
 
 console.log(`Built ${posts.length} posts, ${CATS.size} categories, ${services.length} service pages, ${urls.length} URLs in the sitemap.`);

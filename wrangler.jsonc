@@ -1,11 +1,18 @@
-// Cloudflare settings for vinaybi.in (Workers static assets: free and unlimited static requests)
+// Cloudflare settings for vinaybi.in
+// The website is static files. The small Worker script runs only for the Blog Manager (/admin/api/*).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "vinaybi",
+  "main": "./worker/index.js",
   "compatibility_date": "2026-12-01",
+  "keep_vars": true,
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
-  }
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/admin/api/*"]
+  },
+  // Blog Manager login: 5 tries a minute from one address
+  "ratelimits": [{ "name": "LOGIN_LIMIT", "namespace_id": "4101", "simple": { "limit": 5, "period": 60 } }]
 }

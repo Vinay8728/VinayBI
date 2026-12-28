@@ -11,38 +11,31 @@ Vinay Kumar ki website: purani website ka saara content, naya logo, photo se jud
 | `content/services/` | 5 service pages (Custom ERP, ERP implementation, CRM, Power BI, Sheets) |
 | `content/faq.json` | Homepage ke FAQ sawaal-jawaab |
 | `public/images/blog/` | Blog ki photos |
-| `public/admin/` | Blog editor (`vinaybi.in/admin/`) |
+| `content/blog-order.json` | Articles ka order (Blog Manager banata hai) |
+| `public/admin/` | Blog Manager ki screen (`vinaybi.in/admin/`) |
+| `worker/index.js` | Blog Manager ka backend |
 | `public/assets/`, `certificates/`, `linkedin-cards/`, `brand/` | Purani images, PDFs, logo |
 | `build.mjs` | Website banane wala code (pages, sitemap, RSS, photos chhoti karna) |
 | `wrangler.jsonc` | Cloudflare settings |
 
-## Blog likhne ke 2 tareeke
+## Blog Manager (`vinaybi.in/admin/`)
+1. Password se login karo.
+2. `.txt` ya `.html` file daalo (ya **Khud likho**). Title, description, category, keywords, headings aur cover apne aap bante hain.
+3. Preview dekho, kuch badalna ho to badlo, phir **Publish karo**. 1–2 minute mein live.
+4. List mein article ko kheench kar upar-neeche karo, phir **Order save karo**. Upar ke 3 live articles homepage par dikhte hain.
+5. Article kholkar edit, draft ya delete kar sakte ho.
 
-### Tareeka 1: Browser editor (sabse aasaan)
-1. `https://vinaybi.in/admin/` kholo.
-2. **Sign In with Token** dabao aur GitHub token paste karo (ek hi baar).
-   Token banane ka tareeka: GitHub → Settings → Developer settings → Personal access tokens → Fine-grained token → sirf is repo ke liye **Contents: Read and write**.
-3. **Blog posts → New** dabao. Title, description, date, category, cover photo bharo, article likho, photos beech mein daalo.
-4. **Publish** dabao. 1–2 minute mein post `vinaybi.in/blog/post-ka-naam/` par live.
+Har badlav is repo mein ek commit hota hai, isliye purana version GitHub ki history se wapas mil sakta hai.
 
-### Tareeka 2: GitHub par file upload
-1. `content/blog/` mein nayi `.md` file banao (naam = link, jaise `erp-for-pharma.md` → `/blog/erp-for-pharma/`).
-2. Upar yeh likho:
-   ```
-   ---
-   title: "Post ka title"
-   description: Google mein dikhne wali 1–2 line
-   date: 2027-01-05
-   category: ERP
-   tags: [custom ERP, small business]
-   cover: /images/blog/meri-photo.png
-   cover_alt: Photo kis cheez ki hai
-   ---
-   Yahan se article…  ## Heading  … ![photo ki line](/images/blog/doosri-photo.png)
-   ```
-3. Photos `public/images/blog/` mein upload karo. Commit karo, 1–2 minute mein live.
+**Setup (ek baar):** Cloudflare → Workers & Pages → `vinaybi` → Settings → Variables and Secrets → Add, type **Secret**:
+- `ADMIN_PASSWORD`: 12 ya zyada akshar
+- `GITHUB_TOKEN`: GitHub fine-grained token, sirf `VinayBI` repo, sirf **Contents: Read and write**
 
-Future date wali ya `draft: true` wali post live nahi hoti.
+Password ya token kabhi is repo mein mat likhna. Password badalne par sab jagah se logout ho jata hai.
+Code: `worker/index.js` (login aur GitHub par save), `public/admin/` (screen). Yeh sirf `content/blog/`, `content/blog-order.json` aur `public/images/blog/` mein likh sakta hai.
+
+### Haath se `.md` file
+`content/blog/` mein file ka naam hi link hota hai. Upar `title`, `description`, `date`, `category`, `tags`, `cover`, `cover_alt` likho. `draft: true` ya aage ki date wali post live nahi hoti.
 
 ## Apne aap kya banta hai
 - `/blog/` list (12 post per page), `/blog/category/erp/` jaise category pages

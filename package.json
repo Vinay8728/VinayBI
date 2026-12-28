@@ -7,8 +7,12 @@
     "dev": "node build.mjs && npx --yes serve dist -l 4321"
   },
   "dependencies": {
+    "dompurify": "^3.5.2",
     "gray-matter": "^4.0.3",
+    "js-yaml": "^3.15.3",
     "marked": "^15.0.0",
-    "sharp": "^0.34.0"
+    "sharp": "^0.34.0",
+    "turndown": "^7.2.5",
+    "turndown-plugin-gfm": "^1.0.2"
   }
 }
