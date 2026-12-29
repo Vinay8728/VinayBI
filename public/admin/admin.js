@@ -238,20 +238,26 @@
   $('cAdd').addEventListener('click', addCustom); for (const i of ['cText', 'cUrl', 'tagSearch']) $(i).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (i !== 'tagSearch') addCustom(); } });
 
   // ---------- write with AI ----------
-  const prompt = () => BlogPrompt({ idea: $('aiIdea').value.trim(), language: $('aiLang').value, length: $('aiLen').value, site: site(), posts: live(), categories: [...new Set([...live().map((p) => p.category), ...Importer.cats])] });
-  const showPrompt = () => { $('aiPrompt').textContent = prompt(); };
+  // "New layout every time": goes through all layouts in a mixed order before one repeats (remembered in this browser)
+  const store = (v) => { try { if (v) localStorage.setItem('vb-layouts', JSON.stringify(v)); return JSON.parse(localStorage.getItem('vb-layouts')) || []; } catch { return v || S.used || []; } };
+  let auto; const nextLayout = () => { const names = BlogLayouts.map((l) => l.name), used = store().filter((n) => names.includes(n)); const free = names.filter((n) => !used.includes(n)), pool = free.length ? free : names.filter((n) => n !== used.at(-1)); auto = pool[Math.floor(Math.random() * pool.length)]; };
+  const useLayout = (name) => { let used = store().filter((n) => n !== name); if (used.length >= BlogLayouts.length - 1) used = []; S.used = [...used, name]; store(S.used); };
+  const layout = () => BlogLayouts.find((l) => l.name === ($('aiLayout').value || auto));
+  $('aiLayout').append(el('option', { value: '', textContent: 'New layout every time' }), ...BlogLayouts.map((l) => el('option', { value: l.name, textContent: l.name })));
+  const prompt = () => BlogPrompt({ layout: layout(), idea: $('aiIdea').value.trim(), language: $('aiLang').value, length: $('aiLen').value, site: site(), posts: live(), categories: [...new Set([...live().map((p) => p.category), ...Importer.cats])] });
+  const showPrompt = () => { $('aiPrompt').textContent = prompt(); $('aiLayoutHelp').textContent = $('aiLayout').value ? 'This layout is used for this post.' : `This time: ${auto}. The next post gets a different one.`; };
   const showAi = (on) => { $('aiView').hidden = !on; $('listView').hidden = on; scrollTo({ top: 0, behavior: 'instant' }); };
-  $('aiOpen').addEventListener('click', () => { if (orderOpen()) return; showPrompt(); showAi(true); $('aiIdea').focus({ preventScroll: true }); }); $('aiBack').addEventListener('click', () => showAi(false));
-  for (const i of ['aiIdea', 'aiLang', 'aiLen']) $(i).addEventListener('input', showPrompt);
+  $('aiOpen').addEventListener('click', () => { if (orderOpen()) return; nextLayout(); showPrompt(); showAi(true); $('aiIdea').focus({ preventScroll: true }); }); $('aiBack').addEventListener('click', () => showAi(false));
+  for (const i of ['aiIdea', 'aiLang', 'aiLen', 'aiLayout']) $(i).addEventListener('input', showPrompt);
   $('aiCopy').addEventListener('click', async () => {
     if (!$('aiIdea').value.trim()) { $('aiIdea').focus(); return toast('Write your blog idea first.', true); }
-    try { await navigator.clipboard.writeText(prompt()); toast('Prompt copied. Paste it into Claude, ChatGPT or Gemini.'); } catch { $('aiPrompt').parentElement.open = true; getSelection().selectAllChildren($('aiPrompt')); toast('Copying was blocked. The prompt is selected below, copy it by hand.', true); }
+    try { await navigator.clipboard.writeText(prompt()); useLayout(layout().name); toast('Prompt copied. Paste it into Claude, ChatGPT or Gemini.'); } catch { $('aiPrompt').parentElement.open = true; getSelection().selectAllChildren($('aiPrompt')); toast('Copying was blocked. The prompt is selected below, copy it by hand.', true); }
   });
   $('aiUse').addEventListener('click', async () => {
     const text = $('aiAnswer').value; if (!text.trim()) { $('aiAnswer').focus(); return toast('Paste the AI answer first.', true); }
     const p = Importer.fromText(text), warnings = []; if (!p.body) return toast('No article was found in this text.', true); if (!p.title) warnings.push('No title was found. Please add one.');
     const add = p.body.match(/\[ADD\b/gi); if (add) warnings.push(`The AI needs your own details in ${add.length} place${add.length > 1 ? 's' : ''}. Look for [ADD: ...] in the article.`);
-    await openEditor({ ...p, slug: p.slug || Importer.slugify(p.title), warnings, images: [], isNew: true, date: S.today }); $('aiAnswer').value = '';
+    await openEditor({ ...p, slug: p.slug || Importer.slugify(p.title), warnings, images: [], isNew: true, date: S.today }); $('aiAnswer').value = ''; $('aiIdea').value = '';
   });
 
   // cover buttons
