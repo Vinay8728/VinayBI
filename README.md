@@ -20,10 +20,21 @@ Vinay Kumar ki website: purani website ka saara content, naya logo, photo se jud
 
 ## Blog Manager (`vinaybi.in/admin/`)
 1. Password se login karo.
-2. `.txt` ya `.html` file daalo (ya **Khud likho**). Title, description, category, keywords, headings aur cover apne aap bante hain.
-3. Preview dekho, kuch badalna ho to badlo, phir **Publish karo**. 1–2 minute mein live.
-4. List mein article ko kheench kar upar-neeche karo, phir **Order save karo**. Upar ke 3 live articles homepage par dikhte hain.
-5. Article kholkar edit, draft ya delete kar sakte ho.
+2. Naya article 3 tareeke se: **Write with AI** (idea likho, prompt copy karo, AI ka jawab paste karo), **Upload an article file** (`.txt` / `.html`), ya **Blank post**.
+3. Preview dekho, phir **Publish** ya **Save draft**. 1-2 minute mein live.
+4. **Published** aur **Drafts** alag tab hain. Published mein kheench kar order badlo, phir **Save order**. Upar ke 3 articles homepage par dikhte hain.
+5. **Add link or tag** se contact, WhatsApp, service, dusre blog ya apna link jodo.
+
+### Link tags
+| Tag | Kya banta hai |
+|---|---|
+| `[[contact]]`, `[[whatsapp]]`, `[[call]]`, `[[email]]`, `[[linkedin]]` | us page ka link |
+| `[[contact\|Talk to me]]` | wahi link, apne text ke saath |
+| `[[blog:custom-erp-vs-ready-made-erp]]`, `[[service:sap-implementation]]`, `[[category:erp]]` | blog, service ya category ka link |
+| `[[https://example.com\|Text]]` | koi bhi link |
+
+Line ke beech mein tag text link banta hai. Akeli line par button banta hai (blog aur service ka card). Code: `tags.mjs`.
+Yeh repo public hai, isliye draft website par nahi dikhta par GitHub par padha ja sakta hai.
 
 Har badlav is repo mein ek commit hota hai, isliye purana version GitHub ki history se wapas mil sakta hai.
 

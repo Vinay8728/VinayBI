@@ -32,17 +32,17 @@ async function sign(env, text) {
 const cookie = (value, age) => `${COOKIE}=${value}; Path=/admin; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`;
 function checkSetup(env) {
   const missing = ['ADMIN_PASSWORD', 'GITHUB_TOKEN'].filter((k) => !env[k]);
-  if (missing.length) throw new Fail(503, 'setup', `Cloudflare mein yeh secret abhi nahi hai: ${missing.join(', ')}`);
-  if (env.ADMIN_PASSWORD.length < MIN_PASSWORD) throw new Fail(503, 'setup', `ADMIN_PASSWORD kam se kam ${MIN_PASSWORD} akshar ka rakho.`);
+  if (missing.length) throw new Fail(503, 'setup', `This secret is missing in Cloudflare: ${missing.join(', ')}`);
+  if (env.ADMIN_PASSWORD.length < MIN_PASSWORD) throw new Fail(503, 'setup', `ADMIN_PASSWORD must have at least ${MIN_PASSWORD} characters.`);
 }
 async function login(request, env) {
   checkSetup(env);
   if (env.LOGIN_LIMIT) {
     const { success } = await env.LOGIN_LIMIT.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' });
-    if (!success) throw new Fail(429, 'limit', 'Bahut baar koshish hui. 1 minute baad phir try karo.');
+    if (!success) throw new Fail(429, 'limit', 'Too many tries. Wait 1 minute, then try again.');
   }
   const { password } = await readJson(request);
-  if (typeof password !== 'string' || !(await same(password, env.ADMIN_PASSWORD))) throw new Fail(401, 'password', 'Password galat hai.');
+  if (typeof password !== 'string' || !(await same(password, env.ADMIN_PASSWORD))) throw new Fail(401, 'password', 'Wrong password.');
   const until = String(Date.now() + HOURS * 3600e3);
   return json({ ok: true }, 200, { 'Set-Cookie': cookie(`${until}.${await sign(env, until)}`, HOURS * 3600) });
 }
@@ -57,14 +57,14 @@ async function github(env, query, variables) {
     method: 'POST', headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, 'Content-Type': 'application/json', 'User-Agent': 'vinaybi-blog-manager' },
     body: JSON.stringify({ query, variables }),
   });
-  if (r.status === 401) throw new Fail(502, 'token', 'GitHub token galat hai ya expire ho gaya. Naya token bana kar Cloudflare mein GITHUB_TOKEN badlo.');
+  if (r.status === 401) throw new Fail(502, 'token', 'The GitHub token is wrong or has expired. Create a new token and update GITHUB_TOKEN in Cloudflare.');
   const out = await r.json().catch(() => null);
-  if (!r.ok || !out) throw new Fail(502, 'github', `GitHub ne jawab nahi diya (${r.status}). Thodi der baad try karo.`);
+  if (!r.ok || !out) throw new Fail(502, 'github', `GitHub did not answer (${r.status}). Try again in a few minutes.`);
   if (out.errors?.length) {
     const e = out.errors[0];
     console.error('github', JSON.stringify(out.errors));
-    if (e.type === 'STALE_DATA' || /expected.*(head|branch)|but expected/i.test(e.message)) throw new Fail(409, 'stale', 'Isi waqt repo mein kuch aur badla. Ek baar phir Save dabao.');
-    if (e.type === 'FORBIDDEN' || /not accessible by personal access token/i.test(e.message)) throw new Fail(502, 'token', 'GitHub token ko is repo mein likhne ki permission nahi hai (Contents: Read and write chahiye).');
+    if (e.type === 'STALE_DATA' || /expected.*(head|branch)|but expected/i.test(e.message)) throw new Fail(409, 'stale', 'Something else changed in the repo at the same moment. Save once more.');
+    if (e.type === 'FORBIDDEN' || /not accessible by personal access token/i.test(e.message)) throw new Fail(502, 'token', 'The GitHub token cannot write to this repo. It needs Contents: Read and write.');
     throw new Fail(502, 'github', `GitHub: ${e.message}`);
   }
   return out.data;
@@ -89,7 +89,7 @@ async function readBlog(env) {
     dir:object(expression:$dir){... on Tree{entries{name oid object{... on Blob{text}}}}}
     ord:object(expression:$ord){... on Blob{text}}}}`,
   { o: OWNER, n: REPO, ref: `refs/heads/${BRANCH}`, dir: `${BRANCH}:${BLOG}`, ord: `${BRANCH}:${ORDER}` });
-  if (!repo?.ref) throw new Fail(502, 'token', 'GitHub token se VinayBI repo nahi khul raha.');
+  if (!repo?.ref) throw new Fail(502, 'token', 'The GitHub token cannot open the VinayBI repo.');
   let order = [];
   try { const o = JSON.parse(repo.ord?.text || '[]'); if (Array.isArray(o)) order = o.map(String); } catch { /* broken file: use dates */ }
   const posts = (repo.dir?.entries || []).filter((e) => e.name.endsWith('.md')).map((e) => parsePost(e.name, e.oid, e.object?.text || ''));
@@ -112,34 +112,34 @@ const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 1
 const b64 = (text) => { const u = enc.encode(text); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
 const line = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 async function readJson(request) {
-  if (Number(request.headers.get('Content-Length') || 0) > MAX_REQUEST) throw new Fail(413, 'size', 'Photos bahut badi hain. Kam ya chhoti photos daalo.');
+  if (Number(request.headers.get('Content-Length') || 0) > MAX_REQUEST) throw new Fail(413, 'size', 'The photos are too large. Use fewer or smaller photos.');
   const text = await request.text();
-  if (text.length > MAX_REQUEST) throw new Fail(413, 'size', 'Photos bahut badi hain. Kam ya chhoti photos daalo.');
+  if (text.length > MAX_REQUEST) throw new Fail(413, 'size', 'The photos are too large. Use fewer or smaller photos.');
   try { const o = JSON.parse(text); if (o && typeof o === 'object') return o; } catch { /* below */ }
-  throw new Fail(400, 'bad', 'Request theek nahi hai.');
+  throw new Fail(400, 'bad', 'The request is not valid.');
 }
 const MAGIC = { webp: /^UklGR/, png: /^iVBORw0KGgo/, jpg: /^\/9j\//, gif: /^R0lGOD/ };
 function find(blog, file, oid) {
   const p = blog.posts.find((x) => x.file === file);
-  if (!p) throw new Fail(404, 'gone', 'Yeh post ab repo mein nahi hai. Page refresh karo.');
-  if (oid && p.oid !== oid) throw new Fail(409, 'changed', 'Yeh post kahin aur se badal chuki hai. Page refresh karke dobara edit karo.');
+  if (!p) throw new Fail(404, 'gone', 'This post is no longer in the repo. Refresh the page.');
+  if (oid && p.oid !== oid) throw new Fail(409, 'changed', 'This post was changed somewhere else. Copy your text, refresh the page and edit again.');
   return p;
 }
 async function save(request, env) {
   const { file = null, oid = null, post = {}, images = [] } = await readJson(request);
   const title = line(post.title, 200), body = String(post.body ?? '').replace(/\r\n/g, '\n').trim();
-  if (!title) throw new Fail(400, 'title', 'Title khaali hai.');
-  if (!body) throw new Fail(400, 'body', 'Article khaali hai.');
+  if (!title) throw new Fail(400, 'title', 'The title is empty.');
+  if (!body) throw new Fail(400, 'body', 'The article is empty.');
   const date = /^\d{4}-\d{2}-\d{2}$/.test(post.date) && !Number.isNaN(Date.parse(post.date)) ? post.date : today();
   const cover = String(post.cover ?? '');
-  if (cover && !/^\/[\w./-]+$/.test(cover)) throw new Fail(400, 'cover', 'Cover photo ka path theek nahi hai.');
+  if (cover && !/^\/[\w./-]+$/.test(cover)) throw new Fail(400, 'cover', 'The cover photo path is not valid.');
 
   const blog = await readBlog(env);
   const old = file === null ? null : find(blog, file, oid);
   const slug = old ? old.slug : slugify(post.slug || title).slice(0, 80).replace(/-+$/, '');
-  if (!slug) throw new Fail(400, 'slug', 'Link (slug) English akshar mein likho.');
-  if (!old && ['page', 'category'].includes(slug)) throw new Fail(400, 'slug', 'Yeh link website khud use karti hai. Koi aur link likho.');
-  if (!old && blog.posts.some((p) => p.slug === slug || p.file === slug)) throw new Fail(409, 'slug', `/blog/${slug}/ naam ki post pehle se hai. Link badlo.`);
+  if (!slug) throw new Fail(400, 'slug', 'Write the link in English letters.');
+  if (!old && ['page', 'category'].includes(slug)) throw new Fail(400, 'slug', 'The website already uses this link. Choose another one.');
+  if (!old && blog.posts.some((p) => p.slug === slug || p.file === slug)) throw new Fail(409, 'slug', `A post with the link /blog/${slug}/ already exists. Change the link.`);
 
   const data = { ...(old?.data || {}), title, description: line(post.description, 400), date, category: line(post.category, 40) || 'General',
     tags: (Array.isArray(post.tags) ? post.tags : []).map((t) => line(t, 50)).filter(Boolean).slice(0, 12) };
@@ -150,10 +150,10 @@ async function save(request, env) {
   else if (old?.updated && old.updated > date) data.updated = old.updated;
 
   const additions = [{ path: `${BLOG}/${old ? old.file : slug}.md`, contents: b64(`---\n${yaml.dump(data, { lineWidth: -1 })}---\n${body}\n`) }];
-  if (!Array.isArray(images) || images.length > 20) throw new Fail(400, 'images', 'Ek post mein ek baar mein 20 photos tak.');
+  if (!Array.isArray(images) || images.length > 20) throw new Fail(400, 'images', 'You can add up to 20 photos at a time.');
   for (const i of images) {
     const ext = String(i?.name).match(/^[a-z0-9][a-z0-9-]{0,100}\.(webp|png|jpg|gif)$/)?.[1];
-    if (!ext || typeof i.data !== 'string' || !MAGIC[ext].test(i.data)) throw new Fail(400, 'images', 'Koi photo theek nahi hai. JPG, PNG ya WebP daalo.');
+    if (!ext || typeof i.data !== 'string' || !MAGIC[ext].test(i.data)) throw new Fail(400, 'images', 'One photo is not valid. Use JPG, PNG or WebP.');
     additions.push({ path: `${IMAGES}/${i.name}`, contents: i.data });
   }
   const commitId = await commit(env, blog.head, `Blog: ${old ? 'update' : 'new post'} ${slug}`, additions);
@@ -164,7 +164,7 @@ async function saveOrder(request, env) {
   const blog = await readBlog(env);
   const have = new Set(blog.posts.map((p) => p.slug));
   const clean = [...new Set((Array.isArray(order) ? order : []).map(String))].filter((s) => have.has(s));
-  if (!clean.length) throw new Fail(400, 'order', 'Order khaali hai.');
+  if (!clean.length) throw new Fail(400, 'order', 'The order is empty.');
   return json({ ok: true, commit: await commit(env, blog.head, 'Blog: change order of posts', [{ path: ORDER, contents: b64(`${JSON.stringify(clean, null, 2)}\n`) }]) });
 }
 async function remove(request, env) {
@@ -177,11 +177,11 @@ async function remove(request, env) {
 
 async function api(request, env, url) {
   const route = `${request.method} ${url.pathname.slice('/admin/api/'.length)}`;
-  if (request.method !== 'GET' && (request.headers.get('Origin') !== url.origin || request.headers.get('X-Blog-Manager') !== '1')) throw new Fail(403, 'origin', 'Yeh request website ke bahar se aayi hai.');
+  if (request.method !== 'GET' && (request.headers.get('Origin') !== url.origin || request.headers.get('X-Blog-Manager') !== '1')) throw new Fail(403, 'origin', 'This request did not come from the website.');
   if (route === 'POST login') return login(request, env);
   if (route === 'POST logout') return json({ ok: true }, 200, { 'Set-Cookie': cookie('', 0) });
   checkSetup(env);
-  if (!(await loggedIn(request, env))) throw new Fail(401, 'login', 'Login karo.');
+  if (!(await loggedIn(request, env))) throw new Fail(401, 'login', 'Please log in.');
   if (route === 'GET posts') { const { posts } = await readBlog(env); return json({ posts: posts.map(({ data, ...p }) => p), today: today() }); }
   if (route === 'POST save') return save(request, env);
   if (route === 'POST order') return saveOrder(request, env);
@@ -196,7 +196,7 @@ export default {
     try { return await api(request, env, url); } catch (e) {
       if (e instanceof Fail) return json({ error: e.message, code: e.code }, e.status);
       console.error(e?.stack || e);
-      return json({ error: 'Kuch gadbad ho gayi. Dobara try karo.', code: 'server' }, 500);
+      return json({ error: 'Something went wrong. Please try again.', code: 'server' }, 500);
     }
   },
 };

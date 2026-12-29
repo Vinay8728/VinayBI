@@ -11,14 +11,14 @@
   };
   const KEYS = ['SAP S/4HANA', 'SAP PP', 'SAP SD', 'SAP MM', 'SAP', 'ERP implementation', 'custom ERP', 'ERP', 'Odoo', 'Infor LN', 'UAT', 'Tally', 'Busy', 'CRM', 'Power BI', 'DAX', 'IBCS',
     'Google Sheets', 'Apps Script', 'automation', 'inventory management', 'production planning', 'MRP', 'BOM', 'SQL', 'Excel', 'dashboard', 'small business', 'manufacturing', 'pharma'];
-  const plain = (md) => md.replace(/```[\s\S]*?```/g, ' ').replace(/!\[[^\]]*\]\([^)]*\)/g, ' ').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^[ \t]*(?:#{1,6}|>|[-*+]|\d+[.)])[ \t]+/gm, '')
+  const plain = (md) => md.replace(/\[\[[^[\]|\n]+\|([^[\]\n]*)\]\]/g, '$1').replace(/^[ \t]*\[\[[^[\]\n]*\]\][ \t]*$/gm, ' ').replace(/\[\[(?:\w+:)?([^[\]\n]*)\]\]/g, (_, x) => x.replace(/-/g, ' ')).replace(/```[\s\S]*?```/g, ' ').replace(/!\[[^\]]*\]\([^)]*\)/g, ' ').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^[ \t]*(?:#{1,6}|>|[-*+]|\d+[.)])[ \t]+/gm, '')
     .replace(/\\([\\`*_{}[\]()#+\-.!|>~])/g, '$1').replace(/[*_`~|]/g, '').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
   const cut = (s, n) => { s = s.replace(/\s+/g, ' ').trim(); if (s.length <= n) return s; const x = s.slice(0, n + 1); const dot = Math.max(x.lastIndexOf('. '), x.lastIndexOf('? '), x.lastIndexOf('। ')); return dot > n * 0.55 ? x.slice(0, dot + 1) : `${x.slice(0, Math.max(x.lastIndexOf(' '), 40)).replace(/[,;:\s-]+$/, '')}…`; };
   const slugify = (s) => { const x = String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); return x.length <= 60 ? x : x.slice(0, 61).replace(/-[^-]*$/, ''); };
 
   function describe(md) {
     for (const b of md.split(/\n{2,}/)) {
-      if (/^\s*(#|!\[|[-*+] |\d+[.)] |>|\||```|<)/.test(b)) continue;
+      if (/^\s*(#|\[\[[^\]]*\]\]\s*$|!\[|[-*+] |\d+[.)] |>|\||```|<)/.test(b)) continue;
       const t = plain(b).trim(); if (t.length >= 40) return cut(t, 155);
     }
     return cut(plain(md), 155);
@@ -33,8 +33,9 @@
     for (const k of KEYS) { const l = k.toLowerCase(); if (new RegExp(`(^|[^a-z0-9])${l.replace(/[/]/g, '\\/')}(?![a-z0-9])`).test(text) && !out.some((o) => o.toLowerCase().includes(l))) out.push(k); if (out.length === 6) break; }
     return out;
   }
+  const freeTags = (md) => md.replace(/\\\[\\\[(.+?)\\\]\\\]/g, (_, x) => `[[${x.replace(/\\(.)/g, '$1')}]]`); // \[\[contact\]\] → [[contact]]
   function finish(p) {
-    p.title = p.title.replace(/\s+/g, ' ').trim(); p.body = p.body.replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
+    p.title = p.title.replace(/\s+/g, ' ').trim(); p.body = freeTags(p.body).replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
     p.description = p.description ? p.description.replace(/\s+/g, ' ').trim() : describe(p.body);
     p.category ||= guessCategory(p.title, p.body);
     if (!p.tags?.length) p.tags = guessTags(p.title, p.body);
@@ -50,11 +51,14 @@
   const safe = (s) => s.replace(/&(?=#?\w+;)/g, '&amp;').replace(/<(?=[a-z/!?])/gi, '&lt;');
   function headingLike(l, prev, next) {
     const t = l.trim();
-    if (!t || t.length > 90 || BUL.test(l) || /[.,;:।]$/.test(t) || /^https?:/.test(t) || !/[\p{L}]/u.test(t) || t.split(/\s+/).length > 14) return false;
+    if (!t || t.length > 90 || /^\[\[.*\]\]$/.test(t) || BUL.test(l) || /[.,;:।]$/.test(t) || /^https?:/.test(t) || !/[\p{L}]/u.test(t) || t.split(/\s+/).length > 14) return false;
     if (prev?.trim() || !next) return false; // a heading starts a new block and has text after it
     return true;
   }
   function fromText(text) {
+    text = text.replace(/\r\n?/g, '\n').replace(/^\uFEFF/, '');
+    const box = text.match(/^(`{3,}|~{3,})[^\n]*\n(\s*(?:\*\*)?Title\s*:[\s\S]*?)\n\1[ \t]*$/im); // ```  Title: …  ```
+    if (box) text = box[2]; else if (/^(?:\*\*)?Title\s*:/im.test(text) && /^(?:\*\*)?(Slug|Description)\s*:/im.test(text)) text = text.slice(text.search(/^(?:\*\*)?Title\s*:/im)).replace(/\n`{3,}\s*$/, '\n');
     let lines = text.replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').split('\n').map((l) => l.replace(/\s+$/, ''));
     const p = { title: '', description: '', category: '', tags: [], slug: '', body: '' };
     while (lines.length && !lines[0].trim()) lines.shift();
@@ -105,7 +109,7 @@
   }
   function htmlToMd(root, warnings, images) {
     const doc = root.ownerDocument;
-    if (root.querySelector('iframe,video,object,embed')) warnings.push('File mein video ya embed tha. Woh nahi aayega, uska link article mein likh do.');
+    if (root.querySelector('iframe,video,object,embed')) warnings.push('The file had a video or embed. It was left out; add its link to the article instead.');
     root.querySelectorAll('script,style,noscript,template,iframe,video,audio,object,embed,form,button,input,select,svg,canvas,nav,aside,link,meta').forEach((e) => e.remove());
     root.querySelectorAll('[hidden],[aria-hidden="true"]').forEach((e) => e.remove());
     root.querySelectorAll('span,font').forEach((e) => { const s = e.getAttribute('style') || ''; if (/font-weight\s*:\s*(bold|[6-9]00)/i.test(s) && e.textContent.trim() && !e.closest('h1,h2,h3,h4,h5,h6,b,strong')) { const b = doc.createElement('strong'); b.append(...e.childNodes); e.replaceWith(b); } });
@@ -119,7 +123,7 @@
       if (m) { const key = `/images/blog/__import-${images.length + 1}`; images.push({ key, alt, src }); img.setAttribute('src', key); } else if (!/^https:\/\//i.test(src)) { lost.push(src.split(/[\\/]/).pop() || 'photo'); img.remove(); }
       img.setAttribute('alt', alt); img.removeAttribute('title');
     });
-    if (lost.length) warnings.push(`Yeh photos file ke andar nahi thi, inhe "Photo" button se daalo: ${[...new Set(lost)].join(', ')}`);
+    if (lost.length) warnings.push(`These photos were not inside the file. Add them with the Photo button: ${[...new Set(lost)].join(', ')}`);
     root.querySelectorAll('a').forEach((a) => { const h = a.getAttribute('href') || ''; if (!/^(https?:|mailto:|tel:|\/|#)/i.test(h)) a.replaceWith(...a.childNodes); });
     // tables without a header row: use the first row as header
     root.querySelectorAll('table').forEach((t) => { t.querySelectorAll('td p,th p,td div,th div').forEach((x) => x.replaceWith(...x.childNodes, ' ')); const r = t.rows[0]; if (r && !t.querySelector('th')) [...r.cells].forEach((c) => { const th = doc.createElement('th'); th.append(...c.childNodes); c.replaceWith(th); }); });
@@ -146,20 +150,20 @@
     try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch { return new TextDecoder('windows-1252').decode(b); }
   }
   async function fromFile(file) {
-    if (!/\.(txt|html?|md)$/i.test(file.name)) throw new Error('Sirf .txt ya .html file daalo. Word file ho to usme se copy karke "Khud likho" mein paste karo.');
-    if (file.size > 12e6) throw new Error('File bahut badi hai (12 MB tak).');
+    if (!/\.(txt|html?|md)$/i.test(file.name)) throw new Error('Use a .txt or .html file. For a Word file, copy the text and paste it into a blank post.');
+    if (file.size > 12e6) throw new Error('The file is too large (12 MB at most).');
     const text = await readText(file);
-    if (!text.trim()) throw new Error('File khaali hai.');
+    if (!text.trim()) throw new Error('The file is empty.');
     const html = /\.html?$/i.test(file.name) || /^\s*(<!doctype html|<html)/i.test(text);
     const p = html ? fromHtml(text) : { ...fromText(text), warnings: [], images: [] };
-    if (!p.body) throw new Error('Is file mein article ka text nahi mila.');
-    if (!p.title) { p.title = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '); p.warnings.push('File mein title nahi mila, isliye file ka naam liya hai. Title check karo.'); }
+    if (!p.body) throw new Error('No article text was found in this file.');
+    if (!p.title) { p.title = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '); p.warnings.push('The file had no title, so the file name was used. Please check the title.'); }
     p.slug ||= slugify(p.title);
     return p;
   }
   function fromClipboard(html) {
     const doc = new DOMParser().parseFromString(html, 'text/html'), warnings = [], images = [];
-    return { md: htmlToMd(doc.body, warnings, images).trim(), images };
+    return { md: freeTags(htmlToMd(doc.body, warnings, images)).trim(), images };
   }
   window.Importer = { fromFile, fromText, fromHtml, fromClipboard, slugify, plain, cats: Object.keys(CATS) };
 })();

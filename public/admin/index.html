@@ -15,29 +15,47 @@
 
 <header><div class="wrap"><nav>
   <a href="/admin/" class="brand" aria-label="vinaybi Blog Manager"><img src="/brand/vinaybi-mark.svg" alt="" width="30" height="30" class="brand-mark"><span class="brand-word">vinay<b>bi</b></span><span class="bm-tag">Blog Manager</span></a>
-  <div class="bm-nav"><a class="btn btn-ghost" href="/blog/" target="_blank" rel="noopener"><!--i:eye--><span>Blog dekho</span></a><button class="btn btn-ghost" id="logout" type="button" hidden><!--i:logout--><span>Logout</span></button></div>
+  <div class="bm-nav"><a class="btn btn-ghost" href="/blog/" target="_blank" rel="noopener"><!--i:eye--><span>View blog</span></a><button class="btn btn-ghost" id="logout" type="button" hidden><!--i:logout--><span>Log out</span></button></div>
 </nav></div></header>
 <div class="bm-live" id="live" role="status" hidden></div>
 
 <main>
   <!-- list -->
   <section id="listView" hidden><div class="wrap">
-    <div class="bm-head"><div><span class="sec-tag"><span class="sec-ic"><!--i:pen--></span>// blog manager</span><h1>Aapke articles</h1></div>
-      <button class="btn btn-primary" id="blank" type="button"><!--i:pen-->Khud likho</button></div>
+    <div class="bm-head"><div><span class="sec-tag"><span class="sec-ic"><!--i:pen--></span>// blog manager</span><h1>Your articles</h1></div>
+      <div class="bm-new"><button class="btn btn-ghost" id="blank" type="button"><!--i:pen-->Blank post</button><button class="btn btn-primary" id="aiOpen" type="button"><!--i:spark-->Write with AI</button></div></div>
 
     <label class="bm-drop" id="drop"><input type="file" id="file" accept=".txt,.html,.htm,.md,text/plain,text/html"><span class="svc-icon"><!--i:upload--></span>
-      <span><strong>Article ki file yahan daalo</strong><small>.txt ya .html. Title, headings, category aur cover apne aap banenge. Publish se pehle aap check karoge.</small></span></label>
+      <span><strong>Upload an article file</strong><small>.txt or .html. The title, headings, category and cover are filled in for you. You check everything before it is published.</small></span></label>
 
-    <div class="bm-bar"><input type="search" id="search" placeholder="Article dhoondo" aria-label="Article dhoondo"><p id="hint">Upar ke 3 live articles homepage par dikhte hain. Order badalne ke liye <span class="bm-gripic"><!--i:grip--></span> pakad kar kheencho.</p></div>
+    <div class="bm-bar"><div class="bm-seg" role="tablist" aria-label="Articles"><button type="button" role="tab" id="segLive" aria-controls="list">Published <b id="nLive"></b></button><button type="button" role="tab" id="segDraft" aria-controls="list">Drafts <b id="nDraft"></b></button></div><input type="search" id="search" placeholder="Search articles" aria-label="Search articles"></div>
+    <p class="bm-hint" id="hintLive">The first 3 articles are shown on the homepage. Drag <span class="bm-gripic"><!--i:grip--></span> to change the order.</p><p class="bm-hint" id="hintDraft" hidden>Drafts are not shown on the website. Open one to finish and publish it.</p>
     <ol class="bm-list" id="list"></ol>
-    <div class="bm-order" id="orderBar" hidden><span>Order badla hai, abhi save nahi hua.</span><div><button class="btn btn-ghost" id="orderUndo" type="button">Wapas karo</button><button class="btn btn-primary" id="orderSave" type="button">Order save karo</button></div></div>
+    <div class="bm-order" id="orderBar" hidden><span>The order has changed but is not saved yet.</span><div><button class="btn btn-ghost" id="orderUndo" type="button">Undo</button><button class="btn btn-primary" id="orderSave" type="button">Save order</button></div></div>
+  </div></section>
+
+  <!-- write with AI -->
+  <section id="aiView" hidden><div class="wrap">
+    <div class="bm-head"><div><button class="bm-back" id="aiBack" type="button"><!--i:back-->All articles</button><h1>Write with AI</h1></div></div>
+    <div class="bm-ai">
+      <div class="bm-box"><h2>1. Describe your idea</h2>
+        <div class="bm-f"><label for="aiIdea">Blog idea</label><textarea id="aiIdea" rows="6" placeholder="Example: Why SAP go-live fails in small factories, and the 5 checks I do before go-live. For owners who are planning SAP."></textarea><small>Add your own experience, examples or points. The more you write, the better the article.</small></div>
+        <div class="bm-2"><div class="bm-f"><label for="aiLang">Language</label><select id="aiLang"><option>English</option><option>Hinglish (Hindi in English letters)</option><option>Hindi</option></select></div>
+          <div class="bm-f"><label for="aiLen">Length in words</label><select id="aiLen"><option value="600 to 800">Short (about 700)</option><option value="1000 to 1400" selected>Medium (about 1200)</option><option value="1800 to 2300">Long (about 2000)</option></select></div></div>
+        <button class="btn btn-primary" type="button" id="aiCopy"><!--i:list-->Copy prompt</button>
+        <details><summary>See the prompt</summary><pre id="aiPrompt"></pre></details></div>
+      <div class="bm-box"><h2>2. Paste the answer</h2>
+        <p>Paste the prompt into Claude, ChatGPT or Gemini with web search turned on, so it can read your website. Then copy the full answer and paste it here.</p>
+        <div class="bm-f"><label for="aiAnswer">AI answer</label><textarea id="aiAnswer" rows="12" placeholder="Title: ..."></textarea></div>
+        <button class="btn btn-primary" type="button" id="aiUse"><!--i:pen-->Open in editor</button></div>
+    </div>
   </div></section>
 
   <!-- editor -->
   <section id="editView" hidden><div class="wrap">
-    <div class="bm-head"><div><button class="bm-back" id="back" type="button"><!--i:back-->Sab articles</button><h1 id="editTitle">Naya article</h1></div></div>
+    <div class="bm-head"><div><button class="bm-back" id="back" type="button"><!--i:back-->All articles</button><h1 id="editTitle">New article</h1></div></div>
     <div class="bm-warn" id="warn" hidden></div>
-    <div class="bm-tabs" role="tablist"><button type="button" role="tab" id="tabWrite" aria-selected="true" aria-controls="form"><!--i:pen-->Likho</button><button type="button" role="tab" id="tabPreview" aria-selected="false" aria-controls="preview"><!--i:eye-->Preview</button></div>
+    <div class="bm-tabs" role="tablist"><button type="button" role="tab" id="tabWrite" aria-selected="true" aria-controls="form"><!--i:pen-->Write</button><button type="button" role="tab" id="tabPreview" aria-selected="false" aria-controls="preview"><!--i:eye-->Preview</button></div>
     <div class="bm-edit" id="edit" data-tab="write">
       <form id="form" novalidate>
         <div class="bm-f"><label for="title">Title</label><input id="title" maxlength="200" autocomplete="off"><small id="titleHelp"></small></div>
@@ -45,36 +63,45 @@
         <div class="bm-f"><label for="description">Google description</label><textarea id="description" rows="3" maxlength="400"></textarea><small id="descHelp"></small></div>
         <div class="bm-2"><div class="bm-f"><label for="category">Category</label><input id="category" list="cats" maxlength="40" autocomplete="off"><datalist id="cats"></datalist></div>
           <div class="bm-f"><label for="date">Date</label><input id="date" type="date"></div></div>
-        <div class="bm-f"><label for="tags">Keywords</label><input id="tags" autocomplete="off" placeholder="SAP, ERP implementation, UAT"><small>Comma se alag karo.</small></div>
+        <div class="bm-f"><label for="tags">Keywords for Google</label><input id="tags" autocomplete="off" placeholder="SAP, ERP implementation, UAT"><small>Separate them with commas.</small></div>
         <div class="bm-f"><span class="bm-label">Cover photo</span>
-          <div class="bm-cover"><img id="coverImg" alt="Cover ka preview" width="1200" height="630"><div><button class="btn btn-ghost" type="button" id="coverPick"><!--i:image-->Apni photo</button><button class="btn btn-ghost" type="button" id="coverAuto"><!--i:spark-->Title se banao</button></div></div>
+          <div class="bm-cover"><img id="coverImg" alt="Cover preview" width="1200" height="630"><div><button class="btn btn-ghost" type="button" id="coverPick"><!--i:image-->Upload a photo</button><button class="btn btn-ghost" type="button" id="coverAuto"><!--i:spark-->Make from title</button></div></div>
+          <small>"Make from title" draws a vinaybi cover with your title and category on it.</small>
           <input type="file" id="coverFile" accept="image/jpeg,image/png,image/webp" hidden></div>
         <div class="bm-f"><label for="body">Article</label>
-          <div class="bm-tools" id="tools"><button type="button" data-t="h2" title="Heading">Heading</button><button type="button" data-t="h3" title="Chhoti heading">Sub-heading</button><button type="button" data-t="b" title="Bold"><b>B</b></button><button type="button" data-t="ul" title="Points">Points</button><button type="button" data-t="ol" title="Number list">1. 2. 3.</button><button type="button" data-t="a" title="Link">Link</button><button type="button" data-t="img" title="Photo"><!--i:image-->Photo</button></div>
-          <textarea id="body" rows="22" spellcheck="true"></textarea><small id="bodyHelp"></small>
+          <div class="bm-tools" id="tools"><button type="button" data-t="h2" title="Heading">Heading</button><button type="button" data-t="h3" title="Smaller heading">Sub-heading</button><button type="button" data-t="b" title="Bold"><b>B</b></button><button type="button" data-t="ul" title="Points">Points</button><button type="button" data-t="ol" title="Numbered list">1. 2. 3.</button><button type="button" data-t="img" title="Photo"><!--i:image-->Photo</button><button type="button" data-t="tag" id="tagBtn" class="bm-tagbtn" aria-expanded="false" aria-controls="tagPanel"><!--i:link-->Add link or tag</button></div>
+          <div class="bm-tagpanel" id="tagPanel" hidden>
+            <div class="bm-taghead"><div class="bm-seg" role="radiogroup" aria-label="How it looks"><button type="button" role="radio" id="asText" aria-checked="true">Text link</button><button type="button" role="radio" id="asBlock" aria-checked="false">Button or card</button></div><button type="button" class="bm-ic" id="tagClose" aria-label="Close" title="Close">×</button></div>
+            <p id="tagHelp"></p>
+            <input type="search" id="tagSearch" placeholder="Search pages, services and blogs" aria-label="Search pages, services and blogs">
+            <div id="tagList"></div>
+            <div class="bm-custom"><h3>Custom link</h3><div class="bm-2"><div><label for="cText">Text</label><input id="cText" autocomplete="off" placeholder="See my LinkedIn"></div><div><label for="cUrl">Link</label><input id="cUrl" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://"></div></div><button type="button" class="btn btn-primary" id="cAdd">Add link</button></div>
+          </div>
+          <textarea id="body" rows="22" spellcheck="true"></textarea><small id="bodyHelp"></small><small id="tagWarn" class="bad"></small>
           <input type="file" id="imgFile" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden></div>
       </form>
       <div id="preview" class="bm-preview" aria-label="Preview"></div>
     </div>
-    <div class="bm-actions"><button class="btn bm-danger" id="del" type="button"><!--i:trash--><span>Delete</span></button><span class="bm-gap"></span><button class="btn btn-ghost" id="saveDraft" type="button">Draft rakho</button><button class="btn btn-primary" id="publish" type="button"><!--i:rocket--><span>Publish karo</span></button></div>
+    <div class="bm-actions"><button class="btn bm-danger" id="del" type="button"><!--i:trash--><span>Delete</span></button><span class="bm-gap"></span><button class="btn btn-ghost" id="saveDraft" type="button">Save draft</button><button class="btn btn-primary" id="publish" type="button"><!--i:rocket--><span>Publish</span></button></div>
   </div></section>
-  <p class="bm-loading" id="loading">Khul raha hai…</p>
+  <p class="bm-loading" id="loading">Loading…</p>
 </main>
 
 <!-- login -->
 <div class="bm-login" id="login" hidden><div class="bm-orb"></div>
   <form class="bm-card" id="loginForm"><img src="/brand/vinaybi-logo.svg" alt="vinaybi" height="38">
-    <h2>Blog Manager</h2><p>Sirf Vinay ke liye. Apna password daalo.</p>
+    <h2>Blog Manager</h2><p>Only for Vinay. Enter your password.</p>
     <input type="text" name="username" value="vinaybi-admin" autocomplete="username" hidden>
     <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
     <p class="bm-err" id="loginErr" role="alert"></p>
-    <button class="btn btn-primary" type="submit"><!--i:lock-->Login</button><a href="/">Website par wapas jao</a></form></div>
+    <button class="btn btn-primary" type="submit"><!--i:lock-->Log in</button><a href="/">Back to the website</a></form></div>
 
-<dialog class="bm-dialog" id="dialog"><form method="dialog"><h2 id="dTitle"></h2><p id="dText"></p><input id="dInput" hidden><div><button class="btn btn-ghost" value="">Nahi</button><button class="btn btn-primary" id="dOk" value="ok"></button></div></form></dialog>
+<dialog class="bm-dialog" id="dialog"><form method="dialog"><h2 id="dTitle"></h2><p id="dText"></p><input id="dInput" hidden><div><button class="btn btn-ghost" value="">Cancel</button><button class="btn btn-primary" id="dOk" value="ok"></button></div></form></dialog>
 <div class="bm-toast" id="toast" role="alert" hidden></div>
 
 <script src="/admin/icons.js" defer></script><script src="/admin/lib/marked.js" defer></script><script src="/admin/lib/purify.js" defer></script>
 <script src="/admin/lib/turndown.js" defer></script><script src="/admin/lib/turndown-gfm.js" defer></script>
-<script src="/admin/import.js" defer></script><script src="/admin/admin.js" defer></script>
+<script type="module" src="/admin/lib/tags.js"></script>
+<script src="/admin/import.js" defer></script><script src="/admin/prompt.js" defer></script><script src="/admin/admin.js" defer></script>
 </body>
 </html>

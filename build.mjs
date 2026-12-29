@@ -16,6 +16,8 @@ import matter from 'gray-matter';
 import { marked } from 'marked';
 import sharp from 'sharp';
 import { icon, iconNames } from './icons.mjs';
+import { expandTags } from './tags.mjs';
+import { createHash } from 'node:crypto';
 
 const SITE = 'https://vinaybi.in';
 const ME = {
@@ -82,6 +84,10 @@ await sharp('public/assets/hero.png').resize(112, 112, { position: 'top' }).webp
 let home = fs.readFileSync('src/index.html', 'utf8');
 const siteCss = home.match(/<style>([\s\S]*?)<\/style>/)[1];
 write('assets/css/site.css', siteCss);
+// ?v=… changes when the file changes, so browsers never keep an old design
+const ver = (rel) => `/${rel}?v=${createHash('sha256').update(fs.readFileSync(`${OUT}/${rel}`)).digest('hex').slice(0, 8)}`;
+home = home.replace(/\/(assets\/(?:css|js)\/[\w.-]+\.(?:css|js))(?=")/g, (_, f) => ver(f));
+const CSS_SITE = ver('assets/css/site.css'), CSS_EXTRA = ver('assets/css/extra.css');
 
 // ---------- 4. read posts + service pages ----------
 const CATS = new Map(); // slug -> name
@@ -172,7 +178,7 @@ ${verify}
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${img}">
 ${extra}
 ${fontLink}
-<link rel="stylesheet" href="/assets/css/site.css"><link rel="stylesheet" href="/assets/css/extra.css">
+<link rel="stylesheet" href="${CSS_SITE}"><link rel="stylesheet" href="${CSS_EXTRA}">
 </head>`;
 }
 const header = (active = '') => `<div class="scroll-progress" id="scrollProgress"></div>
@@ -217,6 +223,29 @@ await optimiseImages();
 const posts = loadPosts();
 for (const p of posts) CATS.set(p.catSlug, p.category);
 const services = loadServices();
+
+// --- everything a link tag can point to (see tags.mjs) ---
+const bySlug = (list, f) => Object.fromEntries(list.map(f));
+const siteLinks = {
+  links: {
+    contact: { url: '/#contact', text: 'Contact me' },
+    whatsapp: { url: `https://wa.me/${ME.wa}?text=${encodeURIComponent('Hi Vinay, I read your blog and need help with an ERP/CRM project.')}`, text: 'WhatsApp me' },
+    call: { url: `tel:+${ME.wa}`, text: 'Call me' },
+    email: { url: `mailto:${ME.email}`, text: 'Email me' },
+    linkedin: { url: ME.linkedin, text: 'My LinkedIn profile' },
+    home: { url: '/', text: 'vinaybi.in' },
+    services: { url: '/#services', text: 'All services' },
+    projects: { url: '/#projects', text: 'My projects' },
+    skills: { url: '/#skills', text: 'My skills' },
+    certifications: { url: '/#certifications', text: 'My certifications' },
+    testimonials: { url: '/#testimonials', text: 'What clients say' },
+    blog: { url: '/blog/', text: 'All blog posts' },
+  },
+  service: bySlug(services, (x) => [x.slug, { url: x.url, title: x.short || x.title, description: (x.description || '').replace(/\s*Contact me anytime\.?$/, '') }]),
+  category: bySlug([...CATS], ([c, n]) => [c, { url: `/blog/category/${c}/`, title: `${n} articles` }]),
+  blog: bySlug(posts, (p) => [p.slug, { url: p.url, title: p.title, description: p.description, cover: p.cover ? (imgInfo.get(p.cover)?.webp || p.cover) : '' }]),
+};
+const postMd = (p) => { const { md, missing } = expandTags(p.body, siteLinks); if (missing.length) console.warn(`${p.slug}: tag not found: ${missing.join(', ')}`); return md; };
 const personRef = { '@type': 'Person', '@id': `${SITE}/#person`, name: ME.name, url: `${SITE}/` };
 
 // --- skills panel on the homepage (content/skills.json) ---
@@ -297,7 +326,7 @@ for (const [cs, cn] of CATS) {
 
 // --- each post ---
 for (const p of posts) {
-  const { html, toc } = renderMd(p.body);
+  const { html, toc } = renderMd(postMd(p));
   const related = posts.filter((q) => q !== p).sort((a, b) => (b.catSlug === p.catSlug) - (a.catSlug === p.catSlug)).slice(0, 3);
   const items = [['/', 'Home'], ['/blog/', 'Blog'], [`/blog/category/${p.catSlug}/`, p.category], [p.url, p.title]];
   const coverAbs = p.cover ? (imgInfo.get(p.cover)?.webp || p.cover) : '/assets/og-card.png';
@@ -391,15 +420,34 @@ write('_headers', `/*
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 `);
 
+// --- llms.txt: a plain list of the site for AI assistants (the Blog Manager's AI prompt asks them to read it) ---
+write('llms.txt', `# vinaybi: Vinay Kumar
+
+> SAP & ERP implementation, custom ERP, CRM, integration and Power BI dashboards by Vinay Kumar, Ambala, India.
+
+## Services
+${services.map((x) => `- [${x.title}](${SITE}${x.url}): ${x.description || ''}`).join('\n')}
+
+## Blog posts
+${posts.map((p) => `- [${p.title}](${SITE}${p.url}): ${p.description} (category: ${p.category}, tag: [[blog:${p.slug}]])`).join('\n')}
+
+## Other pages
+- [Homepage](${SITE}/): experience, projects, skills, certifications, contact
+- [Blog](${SITE}/blog/): all articles
+`);
+
 // --- Blog Manager (/admin/): icons, helper libraries, and which commit is live ---
 const adminHtml = `${OUT}/admin/index.html`;
-fs.writeFileSync(adminHtml, fs.readFileSync(adminHtml, 'utf8').replace(/<!--i:([a-z]+)-->/g, (_, n) => icon(n)));
+fs.writeFileSync(adminHtml, fs.readFileSync(adminHtml, 'utf8').replace(/<!--i:([a-z]+)-->/g, (_, n) => icon(n))
+  .replace('/assets/css/site.css', CSS_SITE).replace('/assets/css/extra.css', CSS_EXTRA));
 write('admin/icons.js', `window.VI=${JSON.stringify(Object.fromEntries(iconNames.map((n) => [n, icon(n)])))};\n`);
 for (const [from, to] of [['turndown/dist/turndown.js', 'turndown.js'], ['turndown-plugin-gfm/dist/turndown-plugin-gfm.js', 'turndown-gfm.js'],
   ['dompurify/dist/purify.min.js', 'purify.js'], ['marked/marked.min.js', 'marked.js']]) {
   fs.mkdirSync(`${OUT}/admin/lib`, { recursive: true });
   fs.copyFileSync(`node_modules/${from}`, `${OUT}/admin/lib/${to}`);
 }
+write('admin/lib/tags.js', `${fs.readFileSync('tags.mjs', 'utf8')}\nwindow.SiteTags = { expandTags, findTag };\n`);
+write('admin/links.json', JSON.stringify(siteLinks));
 write('admin/build.json', JSON.stringify({ commit: process.env.WORKERS_CI_COMMIT_SHA || '', at: new Date().toISOString() }));
 
 console.log(`Built ${posts.length} posts, ${CATS.size} categories, ${services.length} service pages, ${urls.length} URLs in the sitemap.`);
